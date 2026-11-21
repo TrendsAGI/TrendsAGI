@@ -148,9 +148,13 @@ class TrendsAGITools:
                     "List topics trending right now on social platforms with measured volume, "
                     "velocity and growth. Sort by velocity to find what is accelerating fastest - "
                     "the best moment to target an audience or launch a creative before competitors "
-                    "bid on it. Filter by category or a search phrase."
+                    "bid on it. Filter by active region, category or a search phrase."
                 ),
                 parameters=_schema({
+                    "region": {
+                        "type": "string",
+                        "description": "Active region ISO-2 code or name (e.g. 'US', 'GB', 'JP'). Use list_trend_regions for active markets with measured volume.",
+                    },
                     "category": {"type": "string", "description": "Category name, e.g. 'Technology'. Use list_trend_categories for valid names."},
                     "search": {"type": "string", "description": "Only return trends whose name matches this phrase."},
                     "sort_by": {
@@ -161,10 +165,24 @@ class TrendsAGITools:
                     "period": {"type": "string", "description": "Optional lookback window, e.g. '24h' or '7d'."},
                     "limit": _limit(),
                 }),
-                handler=lambda category=None, search=None, sort_by="velocity", period=None, limit=10: c.get_trends(
-                    category=category, search=search, sort_by=sort_by, period=period, limit=limit
+                handler=lambda region=None, category=None, search=None, sort_by="velocity", period=None, limit=10: c.get_trends(
+                    region=region, category=category, search=search, sort_by=sort_by, period=period, limit=limit, has_volume=True
                 ),
                 untrusted_output=True,
+            ),
+            AgentTool(
+                name="list_trend_regions",
+                title="List active trend regions",
+                description=(
+                    "List regions that currently have recently populated trends with measured "
+                    "volume metrics (excluding stale or collecting-only markets). Use a returned "
+                    "code or name with list_trends."
+                ),
+                parameters=_schema({
+                    "period": {"type": "string", "description": "Optional lookback window, e.g. '24h' or '7d'."},
+                    "category": {"type": "string", "description": "Optional category name to scope active regions."},
+                }),
+                handler=lambda period=None, category=None: c.get_trend_regions(period=period, category=category),
             ),
             AgentTool(
                 name="list_trend_categories",
@@ -295,7 +313,7 @@ class TrendsAGITools:
                 title="Run a read-only SQL query",
                 description=(
                     "Run one read-only PostgreSQL SELECT over the account's TrendsAGI data (tables from "
-                    "read_data_schema: trends, trend_snapshots, trend_categories, trend_insights, "
+                    "read_data_schema: trends, trend_snapshots, trend_categories, trend_regions, trend_insights, "
                     "watchlist, recommendations, crisis_events). Use for questions that need filtering, "
                     "joins or aggregation. Returns columns and rows; results stop at max_rows."
                 ),

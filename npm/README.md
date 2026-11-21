@@ -17,7 +17,8 @@ trendsagi --help
 ## Examples
 
 ```bash
-trendsagi trends list --sort velocity --limit 10          # fastest-moving topics
+trendsagi trends regions                                  # active regions with recent measured volume
+trendsagi trends list --region US --sort velocity --limit 10  # fastest-moving topics in one market
 trendsagi trends analytics 123 --period 7d                # one trend's readings over time
 trendsagi trends dossier 123                               # source-backed story, timeline and channels
 trendsagi trends enrich 123 --module search_demand         # on-demand Deep Dive (can reserve credits)
@@ -40,7 +41,7 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | Commands | What they do |
 | --- | --- |
 | `login`, `logout`, `whoami` | Save, forget and check the API key |
-| `trends` | Trending topics: `list`, `get`, `analytics`, `categories`, `autocomplete`, `dossier`, `discoveries`, `enrich`, `search-demand`, `brand-momentum`, `creators`, `ask`, `social-evidence get\|run` |
+| `trends` | Trending topics: `list`, `get`, `analytics`, `regions`, `categories`, `autocomplete`, `dossier`, `discoveries`, `enrich`, `search-demand`, `brand-momentum`, `creators`, `ask`, `social-evidence get\|run` |
 | `credits` | `social-evidence` balance, `buy-social-evidence` checkout |
 | `insights` | AI insights: `get`, `generate`, `status`, `search` |
 | `recommendations` (`recs`) | `list`, `action`, `feedback` |

@@ -30,9 +30,10 @@ as the signed-in TrendsAGI account. Every tool is read-only.
 ## Pick the right workflow
 
 **What should we target now?**
-1. `list_trends` with `sort_by: "velocity"`, plus a `category` (call
-   `list_trend_categories` first if the name is uncertain) or a `search` phrase
-   for the brand, product or competitor.
+1. `list_trends` with `sort_by: "velocity"`, plus a `region` (call
+   `list_trend_regions` first to see active markets that have recent trends with
+   measured volume), a `category` (call `list_trend_categories` first if the
+   name is uncertain) or a `search` phrase for the brand, product or competitor.
 2. For the strongest candidates, `get_trend_analytics` with `period: "7d"` to
    check whether the trend is still rising rather than already peaking.
 3. `get_trend_ai_insights` for audience, themes, sentiment and marketing angles.

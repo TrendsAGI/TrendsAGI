@@ -19,6 +19,7 @@ class PaginationMeta(BaseModel):
     order: Optional[str] = None
     search: Optional[str] = None
     category: Optional[str] = None
+    region: Optional[str] = None
     start_date: Optional[date] = None
     end_date: Optional[date] = None
 
@@ -52,6 +53,20 @@ class CategoryInfo(OrmBaseModel):
 class CategoryListResponse(OrmBaseModel):
     categories: List[CategoryInfo]
 
+
+class TrendRegion(OrmBaseModel):
+    code: str
+    name: str
+    trend_count: Optional[int] = None
+    last_seen_at: Optional[datetime] = None
+    last_volume: Optional[int] = None
+
+
+class RegionListResponse(OrmBaseModel):
+    regions: List[TrendRegion] = Field(default_factory=list)
+    meta: Optional[Dict[str, Any]] = None
+
+
 # --- Trends & Insights Models ---
 class TrendItem(OrmBaseModel):
     id: Optional[int] = None # ID might be optional in some contexts (e.g. search results)
@@ -59,6 +74,9 @@ class TrendItem(OrmBaseModel):
     volume: Optional[int] = None
     timestamp: Optional[datetime] = None
     category: Optional[str] = None
+    region: Optional[str] = None
+    region_code: Optional[str] = None
+    regions: List[TrendRegion] = Field(default_factory=list)
     sentiment: Optional[str] = None # 'sentiment' in search results
     sentiment_category: Optional[str] = None
     type: Optional[str] = None # 'type' in search results

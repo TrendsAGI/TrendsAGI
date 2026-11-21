@@ -36,6 +36,7 @@
           "options": [
             {"flag": "search", "help": "Only trends whose name matches this phrase."},
             {"flag": "category", "help": "Only trends in this category (see 'trends categories')."},
+            {"flag": "region", "help": "Only trends active in this region (ISO-2 code or name; see 'trends regions')."},
             {"flag": "sort", "param": "sort_by", "default": "volume", "choices": ["volume", "velocity", "growth", "timestamp", "category", "name"], "help": "Sort field."},
             {"flag": "order", "param": "sort_dir", "choices": ["desc", "asc"], "help": "Sort direction (default desc)."},
             {"flag": "period", "choices": ["1h", "4h", "24h", "7d", "30d", "90d", "all"], "help": "Only trends seen in this window."},
@@ -45,7 +46,7 @@
             {"flag": "limit", "type": "int", "default": 20, "help": "Rows to return, 1-1000."},
             {"flag": "offset", "type": "int", "help": "Rows to skip."}
           ],
-          "table": {"rows": "trends", "columns": ["id", "name", "category", "volume", "growth", "average_velocity", "overall_trend"]}
+          "table": {"rows": "trends", "columns": ["id", "name", "category", "region", "volume", "growth", "average_velocity", "overall_trend"]}
         },
         {
           "name": "get",
@@ -72,6 +73,17 @@
           "method": "GET",
           "path": "/api/trends/categories",
           "table": {"rows": "categories", "columns": ["name", "trend_count"]}
+        },
+        {
+          "name": "regions",
+          "help": "List active regions that have recent trends with measured volume.",
+          "method": "GET",
+          "path": "/api/trends/regions",
+          "options": [
+            {"flag": "period", "choices": ["1h", "4h", "24h", "7d", "30d", "all"], "help": "Lookback window (bounded by active-region freshness)."},
+            {"flag": "category", "help": "Only count active trends in this category."}
+          ],
+          "table": {"rows": "regions", "columns": ["code", "name", "trend_count", "last_seen_at"]}
         },
         {
           "name": "autocomplete",

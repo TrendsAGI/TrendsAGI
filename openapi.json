@@ -116,6 +116,24 @@
             }
           },
           {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "description": "Optional. Filter by active region ISO-2 code or name (e.g., 'US', 'GB', 'JP', 'United Kingdom').",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "has_volume",
+            "in": "query",
+            "required": false,
+            "description": "Optional. Set to true to exclude unmeasured ('Collecting...') rows and return only trends with positive volume metrics.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "min_snapshots",
             "in": "query",
             "required": false,
@@ -177,6 +195,76 @@
                     "limit": 10,
                     "offset": 0,
                     "sort_by": "volume"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/trends/regions": {
+      "get": {
+        "tags": [
+          "Signal Discovery"
+        ],
+        "operationId": "getTrendRegions",
+        "summary": "List active regions with recent measured volume.",
+        "description": "List regions that currently have recently populated trends with positive measured volume metrics. Stale markets and collecting-only rows are excluded automatically.",
+        "x-plan-tier": "Developer",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "description": "Optional. Lookback window ('1h', '4h', '24h', '7d', '30d', 'all'), always bounded by the active-region freshness cutoff.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Optional. Count only active volume-backed trends in a specific category.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "regions": [
+                    {
+                      "code": "US",
+                      "name": "United States",
+                      "trend_count": 48,
+                      "last_seen_at": "2026-07-14T09:30:00Z"
+                    },
+                    {
+                      "code": "GB",
+                      "name": "United Kingdom",
+                      "trend_count": 39,
+                      "last_seen_at": "2026-07-14T09:30:00Z"
+                    }
+                  ],
+                  "meta": {
+                    "active_hours": 24,
+                    "has_volume": true,
+                    "total": 2
                   }
                 }
               }

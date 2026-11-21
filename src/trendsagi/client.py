@@ -192,6 +192,8 @@ class TrendsAGIClient:
         interests: Optional[List[str]] = None,
         order: Optional[str] = None, # Alias for sort_dir
         category: Optional[str] = None,
+        region: Optional[str] = None,
+        has_volume: Optional[bool] = None,
         search: Optional[str] = None,
         include: Optional[str] = None,
     ) -> models.TrendListResponse:
@@ -201,6 +203,10 @@ class TrendsAGIClient:
         :param sort_by: ``volume`` (default), ``velocity``, ``growth``, ``timestamp``,
                         ``category``, or ``name``.
         :param category: Only return trends in this category (see ``get_trend_categories``).
+        :param region: Only return trends active in this region ISO-2 code or name
+                       (e.g. ``US``, ``GB``, ``JP``; see ``get_trend_regions``).
+        :param has_volume: When ``True``, exclude unmeasured ("Collecting...") rows
+                           and return only trends with positive volume metrics.
         :param search: Only return trends whose name matches this phrase.
         :param include: Optional comma-separated attachments. Use ``dossier`` to
                         attach the compact resolved entity to each row.
@@ -222,6 +228,8 @@ class TrendsAGIClient:
             "min_snapshots": min_snapshots,
             "exclude_sentiment": exclude_sentiment,
             "category": category.strip() if category and category.strip() else None,
+            "region": region.strip() if region and region.strip() else None,
+            "has_volume": ("true" if has_volume else "false") if has_volume is not None else None,
             "search": search.strip() if search and search.strip() else None,
             "include": include.strip() if include and include.strip() else None,
         }
@@ -231,6 +239,27 @@ class TrendsAGIClient:
         params = {k: v for k, v in params.items() if v is not None}
         response_data = self._request('GET', '/api/trends', params=params)
         return models.TrendListResponse.model_validate(response_data)
+
+    def get_trend_regions(
+        self,
+        period: Optional[str] = None,
+        category: Optional[str] = None,
+    ) -> models.RegionListResponse:
+        """
+        List active regions that currently have recently populated trends with
+        measured volume metrics (stale and collecting-only markets are excluded).
+        """
+        params = {
+            "period": period.strip() if period and period.strip() else None,
+            "category": category.strip() if category and category.strip() else None,
+        }
+        params = {k: v for k, v in params.items() if v is not None}
+        response_data = self._request('GET', '/api/trends/regions', params=params or None)
+        if isinstance(response_data, list):
+            return models.RegionListResponse(
+                regions=[models.TrendRegion.model_validate(r) for r in response_data]
+            )
+        return models.RegionListResponse.model_validate(response_data)
 
     def get_trend_autocomplete(self, query: str) -> models.AutocompleteResponse:
         """

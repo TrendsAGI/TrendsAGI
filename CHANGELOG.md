@@ -2,6 +2,30 @@
 
 All notable changes to the official TrendsAGI Python client are documented here.
 
+## [0.22.0] - 2026-11-21
+
+### Added
+
+- **Active trend regions with measured volume.** `TrendsAGIClient.get_trend_regions()`
+  and the `list_trend_regions` agent tool return only markets with recently
+  populated trends and positive measured volume (stale and collecting-only
+  regions are excluded automatically).
+- **Region & measured-volume filtering.** `TrendsAGIClient.get_trends()` accepts
+  `region` (ISO-2 code or country name) and `has_volume`, and `TrendItem` now
+  exposes `region`, `region_code`, and `regions` (`TrendRegion`).
+- **CLI (Python & npm).** Added `trendsagi trends regions [--period ...] [--category ...]`
+  and `--region` on `trendsagi trends list`, with `region` shown in table output.
+- **Agent tools, MCP & Skills.** Added `list_trend_regions`, added `region`
+  filtering and `has_volume=True` to `list_trends`, updated the bundled Agent
+  Skill (`SKILL.md`, `references/tools.md`, `references/sql.md`) to cover active
+  regions and the `trend_regions` SQL table, and updated `openapi.json`.
+
+### Changed
+
+- MCP Registry entry (`server.json`) bumped to `1.5.0` to reflect active-region
+  filtering across `list_trends`, `list_trend_regions`, the interactive Trend
+  Radar MCP App, and Agent SQL.
+
 ## [0.21.0] - 2026-11-12
 
 ### Added

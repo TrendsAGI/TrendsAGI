@@ -10,7 +10,8 @@ schemas in `tools/list` are authoritative for the connected account.
 
 | Tool | Use it for | Key arguments | Notes |
 | --- | --- | --- | --- |
-| `list_trends` | What is trending now, or around a brand, product or competitor | `category`, `search`, `sort_by` (`velocity`, `growth`, `volume`, `timestamp`, `name`; default `velocity`), `period` (`1h`, `24h`, `7d`, `30d`; default `24h`), `limit` (1-25; default 10) | `velocity` is the fastest-accelerating first. `volume` is the biggest audience right now. |
+| `list_trends` | What is trending now, or around a brand, product or competitor | `region`, `category`, `search`, `sort_by` (`velocity`, `growth`, `volume`, `timestamp`, `name`; default `velocity`), `period` (`1h`, `24h`, `7d`, `30d`; default `24h`), `limit` (1-25; default 10) | `velocity` is the fastest-accelerating first. `volume` is the biggest audience right now. Always returns trends with measured volume (`has_volume=true`). |
+| `list_trend_regions` | Active regions with recent measured volume | `period`, `category` | Call before filtering `list_trends` or `open_trend_radar` by `region`; stale and unmeasured regions are excluded automatically. |
 | `list_trend_categories` | Valid category names | none | Call before `list_trends` when the category name is uncertain. |
 | `search_trend_insights` | Find trends by theme, product or phrase | `query` (required), `limit` (1-25) | Plan-gated: needs insight search. Use when the user describes a topic rather than naming a trend. |
 | `get_trend` | One trend's current snapshot | `trend_id` (required) | Volume, velocity, growth, category. |
@@ -23,7 +24,7 @@ schemas in `tools/list` are authoritative for the connected account.
 
 | Tool | Use it for | Key arguments | Notes |
 | --- | --- | --- | --- |
-| `open_trend_radar` | Exploring trends visually, or "which trends can I target on my ad platforms?" | all optional: `category`, `search`, `sort_by` (`velocity`, `growth`, `volume`, `timestamp`), `period` (`1h`, `24h`, `7d`, `30d`), `eligible_only` (boolean) | Opens the interactive Trend Radar (an MCP App) in hosts that support it, beside the conversation where the host has a side panel. Every host also receives the same data: up to 25 trends with `ad_suitability`, `suitability_counts` and the account's `ad_platforms`. |
+| `open_trend_radar` | Exploring trends visually, or "which trends can I target on my ad platforms?" | all optional: `region`, `category`, `search`, `sort_by` (`velocity`, `growth`, `volume`, `timestamp`), `period` (`1h`, `24h`, `7d`, `30d`), `eligible_only` (boolean) | Opens the interactive Trend Radar (an MCP App) in hosts that support it, beside the conversation where the host has a side panel. Every host also receives the same data: up to 25 measured-volume trends with `ad_suitability`, active `regions`, `suitability_counts` and the account's `ad_platforms`. |
 | `list_ad_platforms` | Which ad platforms are connected, need reconnecting or have no campaign selected | none | Connection state only; never account, campaign or token details. Connecting is done under Integrations in the app. |
 | `preview_ad_targeting` | What one trend would add on each connected ad platform | `trend_id` (required) | A dry run: nothing is changed or saved. `status` is `ready`, `no_connected_platforms` or `paid_targeting_unavailable`. Each change lists `added` terms, `current` terms, `target_kind` and any `block_reason`. |
 | `list_targeting_proposals` | Targeting proposals waiting for approval in the app, or decided ones | `status` (`pending`, `applied`, `partially_applied`, `failed`, `dismissed`, `expired`, `all`; default `pending`) | Read-only. Approving, applying and dismissing happen only in the TrendsAGI app. |

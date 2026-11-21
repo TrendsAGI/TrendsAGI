@@ -29,12 +29,13 @@ authoritative.
 | `trends` | One row per topic with the newest volume, growth, velocity, category and timestamps | Every plan |
 | `trend_snapshots` | Every reading over the last 90 days, the series behind `get_trend_analytics` | Trend analytics |
 | `trend_categories` | Category names and trend counts | Every plan |
+| `trend_regions` | Per-region observations (`region_code`, `region_name`, `last_seen_at`, `last_volume`) | Every plan |
 | `trend_insights` | Stored AI insight per trend: sentiment, themes, content brief, targeting | Trend insights |
 | `watchlist` | The account's watched keywords and alert conditions | Every plan |
 | `recommendations` | The account's recommendations and decision briefs | Recommendations |
 | `crisis_events` | Reputation or crisis events on monitored topics | Crisis monitoring |
 
-Use `trends.id` to join to `trend_snapshots.trend_id` and
+Use `trends.id` to join to `trend_snapshots.trend_id`, `trend_regions.trend_id` and
 `trend_insights.trend_id`. `trends.category` matches `trend_categories.name`.
 
 ## Example queries

@@ -50,10 +50,11 @@ from trendsagi import TrendsAGIClient
 
 client = TrendsAGIClient(api_key=os.environ["TRENDSAGI_API_KEY"])
 
-# Fastest-moving Technology topics right now
-trends = client.get_trends(category="Technology", sort_by="velocity", limit=5)
+# Fastest-moving Technology topics in an active region right now
+regions = client.get_trend_regions()
+trends = client.get_trends(region="US", category="Technology", sort_by="velocity", has_volume=True, limit=5)
 for trend in trends.trends:
-    print(trend.id, trend.name, trend.volume)
+    print(trend.id, trend.name, trend.region, trend.volume)
 
 # Why is the top one moving?
 insight = client.get_ai_insights(trends.trends[0].id)
@@ -65,7 +66,8 @@ if insight:
 
 ```bash
 trendsagi login                  # approve a code in your browser; saved to ~/.config/trendsagi/config.json
-trendsagi trends list --category Technology --sort velocity --limit 10
+trendsagi trends regions         # active regions with recent measured volume
+trendsagi trends list --region US --category Technology --sort velocity --limit 10
 trendsagi trends dossier 123                    # source-backed story, timeline and channels
 trendsagi trends enrich 123 --module search_demand
 trendsagi trends social-evidence run 123 --module posts
@@ -80,7 +82,7 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | Commands | What they do |
 | --- | --- |
 | `login`, `logout`, `whoami` | Sign in from the terminal (browser code or `--with-token`), forget and check the login |
-| `trends` `list` `get` `analytics` `categories` `autocomplete` | Trending topics with measured volume, velocity and growth |
+| `trends` `list` `get` `analytics` `regions` `categories` `autocomplete` | Trending topics with measured volume, velocity, growth and active region filtering |
 | `insights` `get` `generate [--wait]` `status` `search` | AI insights per trend |
 | `recommendations` `list` `action` `feedback` | Evidence-backed recommendations and their workflow status |
 | `crisis` `list` `action` | Crisis events: acknowledge, archive, reopen |

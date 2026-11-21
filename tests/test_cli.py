@@ -91,14 +91,37 @@ def test_trends_list_sends_query_key_and_cli_user_agent(api, capsys, monkeypatch
     monkeypatch.setenv("TRENDSAGI_API_KEY", KEY)
     api.routes[("GET", "/api/trends")] = (200, {"trends": [{"id": 7, "name": "AI chips"}]}, "application/json")
 
-    code, out, _ = run(capsys, "trends", "list", "--category", "Technology", "--sort", "velocity", "--watchlist")
+    code, out, _ = run(capsys, "trends", "list", "--category", "Technology", "--region", "JP", "--sort", "velocity", "--watchlist")
 
     assert code == 0
     assert json.loads(out)["trends"][0]["id"] == 7  # not a terminal, so JSON
     call = api.calls[0]
-    assert call["query"] == {"category": "Technology", "sort_by": "velocity", "limit": "20", "for_user_interests": "true"}
+    assert call["query"] == {
+        "category": "Technology",
+        "region": "JP",
+        "sort_by": "velocity",
+        "limit": "20",
+        "for_user_interests": "true",
+    }
     assert call["headers"]["X-API-Key"] == KEY
     assert call["headers"]["User-Agent"].startswith("trendsagi-cli/")
+
+
+def test_trends_regions_lists_active_regions_with_filters(api, capsys, monkeypatch):
+    monkeypatch.setenv("TRENDSAGI_API_KEY", KEY)
+    api.routes[("GET", "/api/trends/regions")] = (
+        200,
+        {"regions": [{"code": "US", "name": "United States", "trend_count": 30}]},
+        "application/json",
+    )
+
+    code, out, _ = run(capsys, "trends", "regions", "--period", "24h", "--category", "Technology")
+
+    assert code == 0
+    assert json.loads(out)["regions"][0]["code"] == "US"
+    call = api.calls[0]
+    assert call["path"] == "/api/trends/regions"
+    assert call["query"] == {"period": "24h", "category": "Technology"}
 
 
 def test_not_logged_in_exits_4_without_a_request(api, capsys):

@@ -54,7 +54,60 @@ def test_list_trends_forwards_category_and_search_filters():
     assert params["category"] == "Technology"
     assert params["search"] == "chips"
     assert params["sort_by"] == "velocity"
+    assert params["has_volume"] == "true"
     assert params["limit"] == 25  # clamped to the agent-safe maximum
+
+
+def test_list_trends_forwards_region_and_deserializes_region_fields():
+    client, tools = _tools()
+    client._request.return_value = {
+        "trends": [
+            {
+                "id": 9,
+                "name": "Robotics Tokyo",
+                "volume": 5400,
+                "category": "Technology",
+                "region": "Japan",
+                "region_code": "JP",
+                "regions": [{"code": "JP", "name": "Japan", "last_volume": 5400}],
+            }
+        ],
+        "meta": {"total": 1, "limit": 10, "offset": 0, "region": "JP"},
+    }
+    result = tools.call("list_trends", {"region": "JP", "category": "Technology"})
+
+    method, path = client._request.call_args.args
+    params = client._request.call_args.kwargs["params"]
+    assert (method, path) == ("GET", "/api/trends")
+    assert params["region"] == "JP"
+    assert params["has_volume"] == "true"
+    trend = result["result"]["trends"][0]
+    assert trend["region"] == "Japan"
+    assert trend["region_code"] == "JP"
+    assert trend["regions"][0]["code"] == "JP"
+    assert result["result"]["meta"]["region"] == "JP"
+
+
+def test_list_trend_regions_calls_active_regions_endpoint():
+    client, tools = _tools()
+    assert "list_trend_regions" in tools.names
+    client._request.return_value = {
+        "regions": [
+            {"code": "US", "name": "United States", "trend_count": 42},
+            {"code": "JP", "name": "Japan", "trend_count": 18},
+        ],
+        "meta": {"total_regions": 2, "has_volume": True},
+    }
+
+    result = tools.call("list_trend_regions", {"period": "24h", "category": "Technology"})
+
+    client._request.assert_called_once_with(
+        "GET",
+        "/api/trends/regions",
+        params={"period": "24h", "category": "Technology"},
+    )
+    assert [r["code"] for r in result["result"]["regions"]] == ["US", "JP"]
+    assert result["result"]["meta"]["has_volume"] is True
 
 
 def test_call_reports_errors_instead_of_raising():

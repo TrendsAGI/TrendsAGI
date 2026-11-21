@@ -87,12 +87,21 @@ test("the npm package ships the same spec as the Python package", () => {
 
 test("trends list sends the query, key and CLI user agent", async () => {
   routes["GET /api/trends"] = [200, { trends: [{ id: 7, name: "AI chips" }] }, "application/json"];
-  const { code, stdout } = await run(["trends", "list", "--category", "Technology", "--sort", "velocity", "--watchlist"], withKey);
+  const { code, stdout } = await run(["trends", "list", "--category", "Technology", "--region", "JP", "--sort", "velocity", "--watchlist"], withKey);
   assert.equal(code, 0);
   assert.equal(JSON.parse(stdout).trends[0].id, 7);
-  assert.deepEqual(calls[0].query, { category: "Technology", sort_by: "velocity", limit: "20", for_user_interests: "true" });
+  assert.deepEqual(calls[0].query, { category: "Technology", region: "JP", sort_by: "velocity", limit: "20", for_user_interests: "true" });
   assert.equal(calls[0].headers["x-api-key"], KEY);
   assert.match(calls[0].headers["user-agent"], /^trendsagi-cli\/\S+ node\//);
+});
+
+test("trends regions lists active regions with period and category filters", async () => {
+  routes["GET /api/trends/regions"] = [200, { regions: [{ code: "US", name: "United States", trend_count: 30 }] }, "application/json"];
+  const { code, stdout } = await run(["trends", "regions", "--period", "24h", "--category", "Technology"], withKey);
+  assert.equal(code, 0);
+  assert.equal(JSON.parse(stdout).regions[0].code, "US");
+  assert.equal(calls[0].path, "/api/trends/regions");
+  assert.deepEqual(calls[0].query, { period: "24h", category: "Technology" });
 });
 
 test("not logged in exits 4 without a request", async () => {
