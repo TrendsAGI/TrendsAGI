@@ -71,10 +71,12 @@ to open the radar first; a view's tools arrive with the next message.
 | `read_data_schema` | Tables, columns, rules and example queries for `execute_sql` | none | Call once per task, before writing SQL. |
 | `execute_sql` | Filtering, joins, aggregation, counts, hourly series | `query` (one read-only `SELECT` or `WITH ... SELECT`, max 10,000 chars), `max_rows` (1-200 over MCP; default 50) | Results stop at `max_rows` and may be marked truncated. Use SQL instead of chaining narrow tools for comparisons. |
 
-## Capability checks
+## Capability checks & workspace assistant
 
 | Tool | Use it for | Key arguments | Notes |
 | --- | --- | --- | --- |
+| `ask_workspace` | Ask the workspace AI assistant about filtered trends (region + category + topic), connected integrations, or workspace setup | `question` (required), `context` (optional) | Runs read-only on the hosted server and when the local SDK has `allow_writes=False`. Never exposes raw credentials. |
+| `list_integrations` | Plan availability and connection status across ad platforms, Slack, Shopify, and Meta CAPI | none | Returns sanitized connection state only; never tokens or account IDs. |
 | `find_capability` | A task no other tool covers: alerts, exports, connecting an ad account, in-app settings | `goal` (a few words, max 200 chars) | Returns the tools that cover the task, or the page in the TrendsAGI app where the user does it. |
 
 ## Return shapes
@@ -102,12 +104,18 @@ server. They are not part of the hosted connection.
 | `ask_trend` | A grounded answer about one trend | `trend_id`, `question` | Returns citations; `grounded=false` when evidence is insufficient. |
 | `get_social_evidence` | The stored Social Evidence report | `trend_id` (required) | Free to read; `not_found` when no report exists yet. |
 | `get_social_evidence_credits` | The Social Evidence credit balance | none | Free; does not consume a credit. |
+| `list_webhooks` | Configured trend event webhook subscriptions | none | Signing secrets are stripped. |
+| `list_targeting_keywords` | Saved ad-targeting keywords | none | Used to match rising trends. |
+| `get_notification_preferences` | Email, Slack, webhook, and push alert settings | none | Account delivery booleans. |
+| `list_watchlist_rules` | Conditional watchlist automation rules | none | Shows enabled state and channels. |
+| `list_paid_media_alerts` | Paid media CPA/ROAS guardrail alerts | `status`, `limit` | Active, acknowledged, or resolved alerts. |
 
 ## Local SDK-only write tools
 
-`add_to_watchlist`, `update_recommendation`, `enrich_trend`,
-`run_social_evidence` and `create_social_evidence_checkout` exist only in the
-local Python SDK's stdio server when it is started with `--allow-writes`. They
-are not part of the hosted connection and must never be described as available
-here. `enrich_trend` and `run_social_evidence` reserve credits; the checkout
-tool only returns a Stripe URL the user must open.
+The tools below exist only in the local Python SDK when `allow_writes=True` is passed (`trendsagi mcp --allow-writes`). They are never exposed on the hosted connection:
+
+- **Watchlist, recommendations & credits:** `add_to_watchlist`, `delete_from_watchlist`, `toggle_watchlist_rule`, `update_recommendation`, `enrich_trend`, `run_social_evidence`, `create_social_evidence_checkout`.
+- **Integrations & webhooks:** `get_integration_connect_url`, `update_ad_platform_mode`, `sync_ad_platform`, `connect_meta_capi`, `configure_slack_channel`, `disconnect_slack`, `create_webhook`, `test_webhook`, `delete_webhook`.
+- **Targeting, notifications & guardrails:** `add_targeting_keyword`, `propose_keyword_targeting`, `update_notification_preferences`, `set_paid_media_targets`, `acknowledge_paid_media_alert`.
+
+Autonomous proposal approvals, API key creation/revocation, account deletion, and organization invites are intentionally never exposed as MCP tools.

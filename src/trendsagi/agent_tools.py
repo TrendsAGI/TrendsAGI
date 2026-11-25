@@ -59,6 +59,95 @@ class AgentTool:
     # A short label for user interfaces, such as the browser's list of tools
     # a page offers over WebMCP. Matches the hosted server's tool titles.
     title: str = ""
+    # Only set for creation responses whose one-time secret should be returned once.
+    allow_one_time_secret: bool = False
+
+
+_AD_PLATFORMS = [
+    "google_ads",
+    "meta_ads",
+    "tiktok_ads",
+    "linkedin_ads",
+    "microsoft_ads",
+    "snapchat_ads",
+    "pinterest_ads",
+    "reddit_ads",
+]
+_SECRET_OUTPUT_KEYS = frozenset({
+    "access_token",
+    "refresh_token",
+    "password_hash",
+    "key_hash",
+    "client_secret",
+})
+_ONE_TIME_SECRET_KEYS = frozenset({"full_key", "signing_secret"})
+
+
+def _sanitize_tool_output(value: Any, *, allow_one_time_secret: bool = False) -> Any:
+    """Strip sensitive credential and secret fields before returning data to an agent."""
+    blocked = _SECRET_OUTPUT_KEYS if allow_one_time_secret else (_SECRET_OUTPUT_KEYS | _ONE_TIME_SECRET_KEYS)
+    if isinstance(value, list):
+        return [_sanitize_tool_output(item, allow_one_time_secret=allow_one_time_secret) for item in value]
+    if isinstance(value, dict):
+        cleaned: Dict[str, Any] = {}
+        for key, item in value.items():
+            if str(key).lower() in blocked:
+                continue
+            cleaned[key] = _sanitize_tool_output(item, allow_one_time_secret=allow_one_time_secret)
+        return cleaned
+    return value
+
+
+def _integrations_summary(c: TrendsAGIClient) -> Dict[str, Any]:
+    """Return plan availability and connection states without tokens or campaign IDs."""
+    availability: Dict[str, Any] = {}
+    try:
+        raw_avail = c.get_integrations_availability()
+        if isinstance(raw_avail, dict):
+            availability = raw_avail
+    except (exceptions.TrendsAGIError, ValueError, TypeError):
+        availability = {}
+
+    ad_platforms: Dict[str, Any] = {"platforms": [], "connected": 0}
+    try:
+        ad_platforms = _ad_platforms(c.get_ad_platforms())
+    except (exceptions.TrendsAGIError, ValueError, TypeError):
+        pass
+
+    def _safe_status(getter: Callable[[], Any]) -> Dict[str, Any]:
+        try:
+            raw = _to_jsonable(getter())
+            if isinstance(raw, dict):
+                channel = raw.get("channel") or raw.get("channel_name")
+                return {
+                    "connected": bool(raw.get("connected") or raw.get("is_connected") or raw.get("is_active")),
+                    **({"channel_name": channel} if channel else {}),
+                    **({"shop_domain": raw["shop_domain"]} if raw.get("shop_domain") else {}),
+                    **({"pixel_id": raw["pixel_id"]} if raw.get("pixel_id") else {}),
+                }
+        except (exceptions.TrendsAGIError, ValueError, TypeError):
+            pass
+        return {"connected": False}
+
+    return {
+        "availability": availability,
+        "ad_platforms": ad_platforms,
+        "slack": _safe_status(lambda: c.request("GET", "/api/integrations/slack/status")),
+        "shopify": _safe_status(c.get_shopify_status),
+        "meta_capi": _safe_status(c.get_meta_capi_status),
+        "supported_categories": [*_AD_PLATFORMS, "slack", "shopify", "meta_capi", "webhooks", "mcp", "cli"],
+        "setup_url": "https://app.trendsagi.com/integrations",
+    }
+
+
+def _get_integration_connect_url(c: TrendsAGIClient, provider: str, shop: Optional[str] = None, client_id: Optional[str] = None) -> Any:
+    if provider == "slack":
+        return c.get_slack_auth_url()
+    if provider == "shopify":
+        if not shop or not shop.strip():
+            raise ValueError("shop domain (for example 'my-store.myshopify.com') is required for shopify")
+        return c.get_shopify_auth_url(shop.strip())
+    return c.get_ad_platform_auth_url(provider, client_id=client_id)
 
 
 def _ad_platforms(response: Any) -> Dict[str, Any]:
@@ -608,6 +697,289 @@ class TrendsAGITools:
                 ),
                 writes=True,
             ),
+            # -- Workspace Ask AI & Integration / Workflow Tools ---------
+            AgentTool(
+                name="ask_workspace",
+                title="Ask TrendsAGI workspace assistant",
+                description=(
+                    "Ask the workspace AI assistant any cross-domain question about live trends "
+                    "(filtered by country/region, category, or brand), connected integrations, ad "
+                    "targeting, or workspace setup. Runs read-only unless writes are enabled."
+                ),
+                parameters=_schema({
+                    "question": {"type": "string", "maxLength": 600, "description": "Natural-language question for TrendsAGI."},
+                    "context": {"type": "string", "maxLength": 4000, "description": "Optional context hint for the assistant."},
+                }, ["question"]),
+                handler=lambda question, context=None: c.ask_workspace(
+                    question=question, surface="mcp", read_only=not self.allow_writes, context=context
+                ),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="list_integrations",
+                title="List integrations",
+                description=(
+                    "List available and connected integrations across ad platforms, Slack, Shopify, "
+                    "Meta CAPI, and plan eligibility without exposing credentials or account IDs."
+                ),
+                parameters=_schema({}),
+                handler=lambda: _integrations_summary(c),
+            ),
+            AgentTool(
+                name="list_webhooks",
+                title="List webhooks",
+                description="List configured trend event webhook subscriptions (without signing secrets).",
+                parameters=_schema({}),
+                handler=lambda: c.request("GET", "/api/integrations/webhooks"),
+            ),
+            AgentTool(
+                name="list_targeting_keywords",
+                title="List targeting keywords",
+                description="List saved ad-targeting keywords used to match rising trends.",
+                parameters=_schema({}),
+                handler=lambda: c.get_targeting_keywords(),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_notification_preferences",
+                title="Get notification preferences",
+                description="Read email, Slack, webhook, and push alert delivery settings.",
+                parameters=_schema({}),
+                handler=lambda: c.get_notification_preferences(),
+            ),
+            AgentTool(
+                name="list_watchlist_rules",
+                title="List watchlist rules",
+                description="List conditional watchlist automation rules configured on the account.",
+                parameters=_schema({}),
+                handler=lambda: c.get_watchlist_rules(),
+            ),
+            AgentTool(
+                name="list_paid_media_alerts",
+                title="List paid media alerts",
+                description="List paid media CPA, ROAS, and guardrail alerts.",
+                parameters=_schema({
+                    "status": {"type": "string", "enum": ["active", "acknowledged", "resolved"]},
+                    "limit": _limit(default=10),
+                }),
+                handler=lambda status=None, limit=10: c.get_paid_media_alerts(status=status, limit=limit),
+                untrusted_output=True,
+            ),
+            # -- Opt-in write tools (require allow_writes=True) ----------
+            AgentTool(
+                name="get_integration_connect_url",
+                title="Get integration connect URL",
+                description=(
+                    "Generate a browser OAuth authorization URL to connect an ad platform, Slack, or Shopify store. "
+                    "Requires the user to open the returned URL to authorize access."
+                ),
+                parameters=_schema({
+                    "provider": {"type": "string", "enum": [*_AD_PLATFORMS, "slack", "shopify"]},
+                    "shop": {"type": "string", "description": "Shopify store domain (e.g. 'brand.myshopify.com') when provider='shopify'."},
+                    "client_id": {"type": "string"},
+                }, ["provider"]),
+                handler=lambda provider, shop=None, client_id=None: _get_integration_connect_url(
+                    c, provider=provider, shop=shop, client_id=client_id
+                ),
+                writes=True,
+            ),
+            AgentTool(
+                name="update_ad_platform_mode",
+                title="Update ad platform targeting mode",
+                description=(
+                    "Update targeting mode ('off', 'ask', 'auto'), trend categories, or safety guardrails "
+                    "on a connected ad platform. API-key callers cannot enable unattended 'auto' apply."
+                ),
+                parameters=_schema({
+                    "platform": {"type": "string", "enum": _AD_PLATFORMS},
+                    "auto_apply_mode": {"type": "string", "enum": ["off", "ask", "auto"]},
+                    "trend_categories": {"type": "array", "items": {"type": "string"}},
+                    "strict_safety": {"type": "boolean"},
+                    "client_id": {"type": "string"},
+                }, ["platform", "auto_apply_mode"]),
+                handler=lambda platform, auto_apply_mode, trend_categories=None, strict_safety=None, client_id=None: c.update_ad_platform_selection(
+                    platform=platform,
+                    auto_apply_mode=auto_apply_mode,
+                    trend_categories=trend_categories,
+                    strict_safety=strict_safety,
+                    client_id=client_id,
+                ),
+                writes=True,
+            ),
+            AgentTool(
+                name="sync_ad_platform",
+                title="Sync connected ad platform",
+                description="Trigger an immediate campaign and metric sync for a connected ad platform.",
+                parameters=_schema({
+                    "platform": {"type": "string", "enum": _AD_PLATFORMS},
+                    "client_id": {"type": "string"},
+                }, ["platform"]),
+                handler=lambda platform, client_id=None: c.sync_ad_platform_now(platform=platform, client_id=client_id),
+                writes=True,
+            ),
+            AgentTool(
+                name="connect_meta_capi",
+                title="Connect Meta Conversions API",
+                description="Connect Meta Conversions API (CAPI) using a Pixel ID and access token.",
+                parameters=_schema({
+                    "pixel_id": {"type": "string"},
+                    "access_token": {"type": "string"},
+                    "event_name": {"type": "string"},
+                    "test_event_code": {"type": "string"},
+                    "client_id": {"type": "string"},
+                }, ["pixel_id", "access_token"]),
+                handler=lambda pixel_id, access_token, event_name=None, test_event_code=None, client_id=None: c.connect_meta_capi(
+                    pixel_id=pixel_id,
+                    access_token=access_token,
+                    event_name=event_name,
+                    test_event_code=test_event_code,
+                    client_id=client_id,
+                ),
+                writes=True,
+            ),
+            AgentTool(
+                name="configure_slack_channel",
+                title="Configure Slack alert channel",
+                description="Save the Slack channel ID (and optional name) that receives trend and crisis alerts.",
+                parameters=_schema({
+                    "channel_id": {"type": "string"},
+                    "channel_name": {"type": "string"},
+                }, ["channel_id"]),
+                handler=lambda channel_id, channel_name="": c.save_slack_channel(channel_id=channel_id, channel_name=channel_name),
+                writes=True,
+            ),
+            AgentTool(
+                name="disconnect_slack",
+                title="Disconnect Slack",
+                description="Disconnect the workspace Slack integration.",
+                parameters=_schema({}),
+                handler=lambda: c.disconnect_slack(),
+                writes=True,
+            ),
+            AgentTool(
+                name="create_webhook",
+                title="Create webhook subscription",
+                description=(
+                    "Create a webhook subscription that delivers trend alerts to your HTTPS endpoint. "
+                    "Returns the one-time signing secret on creation."
+                ),
+                parameters=_schema({
+                    "url": {"type": "string"},
+                    "trigger_type": {"type": "string", "enum": ["trend_velocity", "trend_category"]},
+                    "delivery_mode": {"type": "string", "enum": ["threshold", "instant_stream"]},
+                    "threshold_value": {"type": "number"},
+                    "keywords": {"type": "array", "items": {"type": "string"}},
+                    "cooldown_seconds": {"type": "integer", "minimum": 1},
+                }, ["url", "trigger_type"]),
+                handler=lambda url, trigger_type, delivery_mode=None, threshold_value=None, keywords=None, cooldown_seconds=None: c.create_webhook(
+                    url=url,
+                    trigger_type=trigger_type,
+                    delivery_mode=delivery_mode,
+                    threshold_value=threshold_value,
+                    keywords=keywords,
+                    cooldown_seconds=cooldown_seconds,
+                ),
+                writes=True,
+                allow_one_time_secret=True,
+            ),
+            AgentTool(
+                name="test_webhook",
+                title="Test webhook",
+                description="Send a test event delivery to a configured webhook subscription.",
+                parameters=_schema({"webhook_id": {"type": "integer", "minimum": 1}}, ["webhook_id"]),
+                handler=lambda webhook_id: c.test_webhook(int(webhook_id)),
+                writes=True,
+            ),
+            AgentTool(
+                name="delete_webhook",
+                title="Delete webhook",
+                description="Delete a webhook subscription.",
+                parameters=_schema({"webhook_id": {"type": "integer", "minimum": 1}}, ["webhook_id"]),
+                handler=lambda webhook_id: c.delete_webhook(int(webhook_id)),
+                writes=True,
+            ),
+            AgentTool(
+                name="add_targeting_keyword",
+                title="Add targeting keyword",
+                description="Save a targeting keyword for matching rising trends.",
+                parameters=_schema({"keyword": {"type": "string"}}, ["keyword"]),
+                handler=lambda keyword: c.add_targeting_keyword(keyword),
+                writes=True,
+            ),
+            AgentTool(
+                name="propose_keyword_targeting",
+                title="Propose keyword targeting",
+                description=(
+                    "Generate pending ad-targeting proposals from saved or supplied keywords for "
+                    "human approval in the TrendsAGI app. Does not apply changes."
+                ),
+                parameters=_schema({
+                    "keywords": {"type": "array", "items": {"type": "string"}},
+                }),
+                handler=lambda keywords=None: c.propose_keyword_targeting(keywords=keywords),
+                writes=True,
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="delete_from_watchlist",
+                title="Remove watchlist topic",
+                description="Remove a tracked keyword or category from the watchlist by item ID.",
+                parameters=_schema({"interest_id": {"type": "integer", "minimum": 1}}, ["interest_id"]),
+                handler=lambda interest_id: c.delete_topic_interest(int(interest_id)),
+                writes=True,
+            ),
+            AgentTool(
+                name="toggle_watchlist_rule",
+                title="Toggle watchlist rule",
+                description="Enable or disable a conditional watchlist rule by ID.",
+                parameters=_schema({
+                    "rule_id": {"type": "integer", "minimum": 1},
+                    "enabled": {"type": "boolean"},
+                }, ["rule_id", "enabled"]),
+                handler=lambda rule_id, enabled: c.update_watchlist_rule(int(rule_id), enabled=bool(enabled)),
+                writes=True,
+            ),
+            AgentTool(
+                name="update_notification_preferences",
+                title="Update notification preferences",
+                description="Update account email, Slack, webhook, or push notification booleans.",
+                parameters=_schema({
+                    "preferences": {
+                        "type": "object",
+                        "additionalProperties": {"type": "boolean"},
+                    },
+                }, ["preferences"]),
+                handler=lambda preferences: c.update_notification_preferences(preferences),
+                writes=True,
+            ),
+            AgentTool(
+                name="set_paid_media_targets",
+                title="Set paid media guardrail targets",
+                description="Set CPA or ROAS guardrail targets for a connected ad account or campaign.",
+                parameters=_schema({
+                    "platform": {"type": "string", "enum": _AD_PLATFORMS},
+                    "account_id": {"type": "string"},
+                    "campaign_id": {"type": "string"},
+                    "target_cpa": {"type": "number", "minimum": 0},
+                    "target_roas": {"type": "number", "minimum": 0},
+                }, ["platform", "account_id"]),
+                handler=lambda platform, account_id, campaign_id=None, target_cpa=None, target_roas=None: c.set_paid_media_targets(
+                    platform=platform,
+                    account_id=account_id,
+                    campaign_id=campaign_id,
+                    target_cpa=target_cpa,
+                    target_roas=target_roas,
+                ),
+                writes=True,
+            ),
+            AgentTool(
+                name="acknowledge_paid_media_alert",
+                title="Acknowledge paid media alert",
+                description="Acknowledge an active paid media guardrail alert by ID.",
+                parameters=_schema({"alert_id": {"type": "integer", "minimum": 1}}, ["alert_id"]),
+                handler=lambda alert_id: c.acknowledge_paid_media_alert(int(alert_id)),
+                writes=True,
+            ),
         ]
 
     # -- wire formats ----------------------------------------------------
@@ -696,7 +1068,10 @@ class TrendsAGITools:
                 return {"error": "limit must be an integer"}
 
         try:
-            result = _to_jsonable(tool.handler(**arguments))
+            result = _sanitize_tool_output(
+                _to_jsonable(tool.handler(**arguments)),
+                allow_one_time_secret=tool.allow_one_time_secret,
+            )
         except exceptions.QueryError as exc:
             # The model fixes its SQL from these, so pass them through whole.
             error = {"error": exc.code, "detail": exc.error_detail}

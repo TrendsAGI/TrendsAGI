@@ -2,6 +2,44 @@
 
 All notable changes to the official TrendsAGI Python client are documented here.
 
+## [0.23.0] - 2026-11-25
+
+### Added
+
+- **Ask TrendsAGI workspace assistant (`ask_workspace` / `trendsagi ask`).**
+  `TrendsAGIClient.ask_workspace()`, the `ask_workspace` agent tool, and the
+  `trendsagi ask` CLI command query live filtered trends (country/region,
+  category, brand/topic) and workspace/integration status. In read-only mode
+  (`allow_writes=False` or hosted MCP), `ask_workspace` enforces
+  `read_only=True`.
+- **Agentic integration & workflow coverage.** Added `TrendsAGIClient` methods,
+  read-only inspection tools (`list_integrations`, `list_webhooks`,
+  `list_targeting_keywords`, `get_notification_preferences`,
+  `list_watchlist_rules`, `list_paid_media_alerts`), and opt-in
+  `--allow-writes` setup tools (`get_integration_connect_url`,
+  `update_ad_platform_mode`, `sync_ad_platform`, `connect_meta_capi`,
+  `configure_slack_channel`, `disconnect_slack`, `create_webhook`,
+  `test_webhook`, `delete_webhook`, `add_targeting_keyword`,
+  `propose_keyword_targeting`, `delete_from_watchlist`, `toggle_watchlist_rule`,
+  `update_notification_preferences`, `set_paid_media_targets`,
+  `acknowledge_paid_media_alert`).
+- **Secret redaction in `TrendsAGITools.call`.** Tool results automatically
+  strip credential fields (`access_token`, `refresh_token`, `password_hash`,
+  `key_hash`, `client_secret`) and one-time secrets (`full_key`,
+  `signing_secret`) except on one-time creation (`create_webhook`). Autonomous
+  proposal approvals, API key creation/revocation, account deletion, and org
+  invites remain excluded from MCP tools.
+- **CLI parity (Python & npm `0.23.0`).** Added `ask`, `reddit_ads` support
+  across `ads`, `ads connect|mode|sync`, `integrations` Slack/Shopify/Meta CAPI
+  commands, `watchlist rules|toggle-rule`, `keywords`, `notifications`,
+  `paid-media`, and `api-keys` (CLI-only).
+
+### Changed
+
+- MCP Registry entry (`server.json`) bumped to `1.6.0` to include read-only
+  `ask_workspace` and `list_integrations` while preserving `trends:read` OAuth
+  scopes so existing ChatGPT and Claude connectors do not require re-approval.
+
 ## [0.22.0] - 2026-11-21
 
 ### Added

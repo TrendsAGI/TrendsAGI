@@ -86,12 +86,17 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | `insights` `get` `generate [--wait]` `status` `search` | AI insights per trend |
 | `recommendations` `list` `action` `feedback` | Evidence-backed recommendations and their workflow status |
 | `crisis` `list` `action` | Crisis events: acknowledge, archive, reopen |
-| `watchlist` `list` `add` `remove` | Tracked keywords and categories, with alerts |
+| `watchlist` `list` `add` `remove` `rules` `toggle-rule` | Tracked keywords, categories, and automation rules |
+| `keywords` `list` `add` `remove` `propose` | Saved ad-targeting keywords and human-reviewed proposals |
+| `notifications` `prefs` `set` | Alert delivery preferences |
+| `paid-media` `targets` `set-targets` `alerts` `acknowledge` | CPA/ROAS guardrail targets and alerts |
 | `sql`, `schema` | One read-only PostgreSQL SELECT over your data, and the tables it can read |
+| `ask` | Ask TrendsAGI across filtered trends, integrations, and workspace setup |
 | `tools` `list` `call`, `find` | The agent tools, and whether TrendsAGI can do a task |
 | `webhooks`, `exports` | Create, change, test and run webhooks and data exports |
-| `ads` `providers` `resources` `preview` `apply` `report` `report-export` | Connected ad platforms: trend-based changes and reports |
-| `integrations` `availability` `status` `health` `value` | Integration status and delivery health |
+| `ads` `providers` `connect` `mode` `sync` `resources` `preview` `apply` `report` `report-export` | Connected ad platforms: OAuth setup, modes, sync, trend-based changes and reports |
+| `integrations` `availability` `status` `health` `value` | Integration status, Slack/Shopify/Meta CAPI setup, and delivery health |
+| `api-keys` `list` `create` `revoke` | Manage API keys from the CLI (never exposed via MCP) |
 | `stream` | Live trend updates as JSON lines |
 | `usage`, `status`, `api` | API usage, service status, and any endpoint without its own command |
 
@@ -203,9 +208,11 @@ One registry, every format. The tools are **read-only by default**; `add_to_watc
 | `list_ad_platforms` / `preview_ad_targeting` / `list_targeting_proposals` | Connected ad platforms, a dry run of the targeting a trend would add to each selected campaign, and proposals waiting for approval in the app |
 | `list_watchlist` / `get_api_usage` | Watched topics and remaining daily quota |
 | `read_data_schema` / `execute_sql` | Read-only SQL for questions that need filters, joins or aggregation |
+| `ask_workspace` / `list_integrations` | Cross-domain workspace assistant and sanitized integration connection states |
+| `list_webhooks` / `list_targeting_keywords` / `get_notification_preferences` / `list_watchlist_rules` / `list_paid_media_alerts` | Account alert, keyword, and integration read tools |
 | `find_capability` | Whether TrendsAGI can do a task, and which tool or app page does it |
 
-`enrich_trend`, `run_social_evidence` and `create_social_evidence_checkout` spend credits or start a purchase flow, so they appear only with `allow_writes=True` (or `trendsagi mcp --allow-writes`).
+`enrich_trend`, `run_social_evidence`, `create_social_evidence_checkout`, and integration/setup write tools (`get_integration_connect_url`, `update_ad_platform_mode`, `sync_ad_platform`, `connect_meta_capi`, `configure_slack_channel`, `disconnect_slack`, `create_webhook`, `test_webhook`, `delete_webhook`, `add_targeting_keyword`, `propose_keyword_targeting`, `delete_from_watchlist`, `toggle_watchlist_rule`, `update_notification_preferences`, `set_paid_media_targets`, `acknowledge_paid_media_alert`) appear only with `allow_writes=True` (or `trendsagi mcp --allow-writes`). Autonomous proposal approvals, API key creation/revocation, account deletion, and org invites are never exposed via MCP, and tool outputs strip credentials automatically.
 
 ### OpenAI
 

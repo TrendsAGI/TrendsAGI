@@ -305,3 +305,27 @@ test("an invalid key exits 4", async () => {
   assert.equal(code, 4);
   assert.match(stderr, /Invalid or expired API key/);
 });
+
+test("ask, ads connect/mode/sync, integrations, keywords, watchlist rules, paid-media, and api-keys", async () => {
+  routes["POST /api/assistant/ask"] = [200, { answer: "Apparel up +18%" }, "application/json"];
+  routes["GET /api/integrations/ads/reddit_ads/auth"] = [200, { auth_url: "https://reddit.test" }, "application/json"];
+  routes["PUT /api/integrations/ads/reddit_ads/selection"] = [200, { success: true }, "application/json"];
+  routes["POST /api/targeting-keywords"] = [200, { id: 5, keyword: "sneakers" }, "application/json"];
+  routes["PATCH /api/user/watchlist-rules/3"] = [200, { id: 3, enabled: false }, "application/json"];
+  routes["PUT /api/paid-media/targets"] = [200, { target_cpa: 22 }, "application/json"];
+  routes["POST /api/user/api-keys"] = [200, { id: 9, full_key: "ltc_live_x" }, "application/json"];
+
+  assert.equal((await run(["ask", "What is trending in US clothing?", "--read-only"], withKey)).code, 0);
+  assert.deepEqual(calls[0].body, { question: "What is trending in US clothing?", surface: "cli", read_only: true });
+
+  assert.equal((await run(["ads", "connect", "reddit_ads"], withKey)).code, 0);
+  assert.equal((await run(["ads", "mode", "reddit_ads", "--auto-apply-mode", "ask"], withKey)).code, 0);
+  assert.deepEqual(calls[2].body, { auto_apply_mode: "ask" });
+
+  assert.equal((await run(["keywords", "add", "sneakers"], withKey)).code, 0);
+  assert.equal((await run(["watchlist", "toggle-rule", "3", "--enabled", "false"], withKey)).code, 0);
+  assert.deepEqual(calls[4].body, { enabled: false });
+
+  assert.equal((await run(["paid-media", "set-targets", "--platform", "meta_ads", "--account", "act_1", "--target-cpa", "22"], withKey)).code, 0);
+  assert.equal((await run(["api-keys", "create", "ci-runner"], withKey)).code, 0);
+});

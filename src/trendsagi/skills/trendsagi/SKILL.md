@@ -78,10 +78,10 @@ as the signed-in TrendsAGI account. Every tool is read-only.
 3. Summarise the rows; do not paste a large table into the answer unless the
    user asked for it.
 
-**No tool seems to fit**
-1. Call `find_capability` with a short description of the task.
-2. If it returns an in-app page, tell the user where to do it. Do not invent a
-   tool or a workflow.
+**No tool seems to fit or cross-domain workspace question**
+1. Call `ask_workspace` for cross-domain questions (e.g. what is trending in a specific country + category, brand momentum, or how to configure an integration in the workspace). On the hosted read-only MCP connection, `ask_workspace` runs strictly read-only.
+2. Call `list_integrations` to inspect which ad platforms, Slack, Shopify, Meta CAPI, webhooks, and CLI tools are available and connected.
+3. Call `find_capability` with a short description of the task if no tool covers it; tell the user which in-app page or CLI command handles it. Do not invent a tool or workflow.
 
 ## Answer contract
 
@@ -120,9 +120,7 @@ claim, and do not add a metric the tools did not return.
   sensitive topic, check `list_crisis_events` first.
 - **Paid-targeting eligibility is not optional.** Respect `ad_suitability` on
   every trend before suggesting it for ads.
-- **No write actions.** `add_to_watchlist` and `update_recommendation` exist only
-  in the local SDK when the user explicitly enables writes. They are not part of
-  this hosted connection.
+- **Hosted vs. local write opt-in.** The hosted MCP server (`https://api.trendsagi.com/mcp`) is strictly read-only (`trends:read`). Setup tools (OAuth connect URLs, Slack channel config, Meta CAPI, webhooks, targeting keywords, watchlist rules, notification preferences, paid-media guardrails) exist only in the local Python SDK (`allow_writes=True`) / `trendsagi mcp --allow-writes` or the `trendsagi` CLI. Creating/revoking API keys, inviting team members, and approving targeting proposals never run as MCP tools.
 - **Empty is not proof.** If a search returns nothing, say what you searched
   for. Try a broader phrase, a longer period or another category before
   concluding there is no signal.

@@ -51,8 +51,15 @@ SERVER_INSTRUCTIONS = (
     "For questions that need filtering, joins or aggregation (comparing categories, matching the "
     "watchlist against trends, hourly series, counts), call read_data_schema once, then execute_sql "
     "with one read-only PostgreSQL SELECT.\n\n"
+    "When asking open-ended or cross-domain questions (trending topics filtered by country or category, "
+    "brand momentum, or how to configure integrations), call ask_workspace; call list_integrations to "
+    "inspect connected ad platforms, Slack, Shopify, and Meta CAPI.\n\n"
     "When no tool fits what the user wants, call find_capability with a short description of the "
     "task to learn whether TrendsAGI supports it and where in the app it is done.\n\n"
+    "Security: read-only mode is the default. Passing --allow-writes adds setup tools (webhooks, "
+    "integration OAuth connect URLs, Slack channels, Meta CAPI, targeting keywords, watchlist rules, "
+    "notification settings, paid-media guardrails). API keys cannot create new API keys, invite users, "
+    "enable unattended auto-apply, or approve targeting proposals (approvals remain human-only in the app).\n\n"
     "Report numbers as measurements. A recommendation's confidence score measures how complete its "
     "evidence is, not the probability that the action will work, and TrendsAGI does not measure "
     "conversion lift - never present one as a TrendsAGI figure.\n\n"
@@ -119,12 +126,23 @@ def build_server(tools: TrendsAGITools, cli_available: bool = False) -> Any:
         uri: str
 
     async def list_tools(_ctx: Any, _params: Any) -> Any:
-        return types.ListToolsResult(
-            tools=[
-                types.Tool(name=tool.name, description=tool.description, inputSchema=tool.parameters)
-                for tool in tools.tools
-            ]
-        )
+        tool_entries = []
+        annotations_cls = getattr(types, "ToolAnnotations", None)
+        for tool in tools.tools:
+            kwargs: Dict[str, Any] = {
+                "name": tool.name,
+                "description": tool.description,
+                "inputSchema": tool.parameters,
+            }
+            if annotations_cls is not None:
+                kwargs["annotations"] = annotations_cls(
+                    title=tool.title or tool.name,
+                    readOnlyHint=not tool.writes,
+                    destructiveHint=tool.writes,
+                    idempotentHint=not tool.writes,
+                )
+            tool_entries.append(types.Tool(**kwargs))
+        return types.ListToolsResult(tools=tool_entries)
 
     async def call_tool(_ctx: Any, params: Any) -> Any:
         # The SDK client is synchronous; keep the event loop responsive.
@@ -239,5 +257,5 @@ def add_arguments(parser: Any) -> None:
     parser.add_argument(
         "--allow-writes",
         action="store_true",
-        help="Also expose tools that change account state (watchlist, recommendation workflow).",
+        help="Also expose tools that change account state (integrations, webhooks, keywords, watchlists, notifications, paid media guardrails).",
     )

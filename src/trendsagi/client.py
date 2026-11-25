@@ -1208,6 +1208,315 @@ class TrendsAGIClient:
         response_data = self._request('GET', '/api/integrations/slack/status')
         return models.SlackStatus.model_validate(response_data)
 
+    # --- Workspace Assistant & Agentic Setup Methods ---
+
+    def ask_workspace(
+        self,
+        question: str,
+        surface: str = "sdk",
+        read_only: bool = False,
+        history: Optional[List[Dict[str, Any]]] = None,
+        context: Optional[str] = None,
+        timezone: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Ask the workspace TrendsAGI assistant about trends, integrations, or setup."""
+        payload: Dict[str, Any] = {
+            "question": question,
+            "surface": surface,
+        }
+        if read_only:
+            payload["read_only"] = True
+        if history:
+            payload["history"] = history
+        if context:
+            payload["context"] = context
+        if timezone:
+            payload["timezone"] = timezone
+        return self._request('POST', '/api/assistant/ask', json=payload)
+
+    def get_integrations_availability(self) -> Dict[str, Any]:
+        """List which integrations are available for the account's plan."""
+        return self._request('GET', '/api/integrations/availability')
+
+    def get_integration_status(self, provider: str) -> Dict[str, Any]:
+        """Get connection status for a provider (slack, shopify, meta-capi, reddit-ads, etc.)."""
+        return self._request('GET', f'/api/integrations/{provider}/status')
+
+    def get_ad_platform_auth_url(self, platform: str, client_id: Optional[str] = None) -> Dict[str, Any]:
+        """Get the OAuth authorization URL to connect an ad platform in a browser."""
+        params: Dict[str, Any] = {}
+        if client_id:
+            params["client_id"] = client_id
+        return self._request('GET', f'/api/integrations/ads/{platform}/auth', params=params or None)
+
+    def update_ad_platform_selection(
+        self,
+        platform: str,
+        auto_apply_mode: Optional[str] = None,
+        auto_apply_positive: Optional[bool] = None,
+        mode: Optional[str] = None,
+        apply_level: Optional[str] = None,
+        account_id: Optional[str] = None,
+        campaign_id: Optional[str] = None,
+        trend_categories: Optional[List[str]] = None,
+        strict_safety: Optional[bool] = None,
+        client_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Update targeting mode, scope, or categories for a connected ad platform."""
+        payload: Dict[str, Any] = {}
+        if client_id is not None:
+            payload["client_id"] = client_id
+        if auto_apply_mode is not None:
+            payload["auto_apply_mode"] = auto_apply_mode
+        if auto_apply_positive is not None:
+            payload["auto_apply_positive"] = auto_apply_positive
+        if mode is not None:
+            payload["mode"] = mode
+        if apply_level is not None:
+            payload["apply_level"] = apply_level
+        if account_id is not None:
+            payload["account_id"] = account_id
+        if campaign_id is not None:
+            payload["campaign_id"] = campaign_id
+        if trend_categories is not None:
+            payload["trend_categories"] = trend_categories
+        if strict_safety is not None:
+            payload["strict_safety"] = strict_safety
+        return self._request('PUT', f'/api/integrations/ads/{platform}/selection', json=payload)
+
+    def sync_ad_platform_now(self, platform: str, client_id: Optional[str] = None) -> Dict[str, Any]:
+        """Trigger an immediate sync of campaigns and metrics for a connected ad platform."""
+        payload: Dict[str, Any] = {}
+        if client_id:
+            payload["client_id"] = client_id
+        return self._request('POST', f'/api/integrations/ads/{platform}/sync-now', json=payload or None)
+
+    def get_slack_auth_url(self) -> Dict[str, Any]:
+        """Get the OAuth authorization URL to connect Slack."""
+        return self._request('GET', '/api/integrations/slack/auth')
+
+    def get_slack_channels(self) -> Dict[str, Any]:
+        """List Slack channels accessible to the connected Slack workspace."""
+        return self._request('GET', '/api/integrations/slack/channels')
+
+    def save_slack_channel(self, channel_id: str, channel_name: str = "") -> Dict[str, Any]:
+        """Select the destination Slack channel for trend and crisis alerts."""
+        return self._request(
+            'POST',
+            '/api/integrations/slack/save-channel',
+            json={"channel_id": channel_id, "channel_name": channel_name},
+        )
+
+    def update_slack_settings(self, notifications_enabled: bool) -> Dict[str, Any]:
+        """Enable or pause Slack notifications."""
+        return self._request(
+            'PUT',
+            '/api/integrations/slack/settings',
+            json={"notifications_enabled": notifications_enabled},
+        )
+
+    def disconnect_slack(self) -> Dict[str, Any]:
+        """Disconnect the Slack integration."""
+        return self._request('POST', '/api/integrations/slack/disconnect')
+
+    def get_shopify_auth_url(self, shop: str) -> Dict[str, Any]:
+        """Get the OAuth authorization URL to connect a Shopify store domain."""
+        return self._request('GET', '/api/integrations/shopify/auth', params={"shop": shop})
+
+    def get_shopify_status(self) -> Dict[str, Any]:
+        """Check Shopify integration status."""
+        return self._request('GET', '/api/integrations/shopify/status')
+
+    def disconnect_shopify(self) -> Dict[str, Any]:
+        """Disconnect the Shopify integration."""
+        return self._request('POST', '/api/integrations/shopify/disconnect')
+
+    def get_meta_capi_status(self) -> Dict[str, Any]:
+        """Check Meta Conversions API (CAPI) integration status."""
+        return self._request('GET', '/api/integrations/meta-capi/status')
+
+    def connect_meta_capi(
+        self,
+        pixel_id: str,
+        access_token: str,
+        event_name: Optional[str] = None,
+        test_event_code: Optional[str] = None,
+        client_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Connect Meta Conversions API using a Pixel ID and access token."""
+        payload: Dict[str, Any] = {
+            "pixel_id": pixel_id,
+            "access_token": access_token,
+        }
+        if event_name:
+            payload["event_name"] = event_name
+        if test_event_code:
+            payload["test_event_code"] = test_event_code
+        if client_id:
+            payload["client_id"] = client_id
+        return self._request('POST', '/api/integrations/meta-capi/connect', json=payload)
+
+    def disconnect_meta_capi(self) -> Dict[str, Any]:
+        """Disconnect Meta Conversions API."""
+        return self._request('POST', '/api/integrations/meta-capi/disconnect')
+
+    def create_webhook(
+        self,
+        url: str,
+        trigger_type: str,
+        delivery_mode: Optional[str] = None,
+        threshold_value: Optional[float] = None,
+        keywords: Optional[List[str]] = None,
+        cooldown_seconds: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Create a webhook subscription for trend events."""
+        payload: Dict[str, Any] = {
+            "url": url,
+            "trigger_type": trigger_type,
+        }
+        if delivery_mode is not None:
+            payload["delivery_mode"] = delivery_mode
+        if threshold_value is not None:
+            payload["threshold_value"] = threshold_value
+        if keywords is not None:
+            payload["keywords"] = keywords
+        if cooldown_seconds is not None:
+            payload["cooldown_seconds"] = cooldown_seconds
+        return self._request('POST', '/api/integrations/webhooks', json=payload)
+
+    def update_webhook(
+        self,
+        webhook_id: int,
+        url: Optional[str] = None,
+        trigger_type: Optional[str] = None,
+        delivery_mode: Optional[str] = None,
+        threshold_value: Optional[float] = None,
+        keywords: Optional[List[str]] = None,
+        cooldown_seconds: Optional[int] = None,
+        is_active: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        """Update an existing webhook subscription."""
+        payload: Dict[str, Any] = {}
+        if url is not None:
+            payload["url"] = url
+        if trigger_type is not None:
+            payload["trigger_type"] = trigger_type
+        if delivery_mode is not None:
+            payload["delivery_mode"] = delivery_mode
+        if threshold_value is not None:
+            payload["threshold_value"] = threshold_value
+        if keywords is not None:
+            payload["keywords"] = keywords
+        if cooldown_seconds is not None:
+            payload["cooldown_seconds"] = cooldown_seconds
+        if is_active is not None:
+            payload["is_active"] = is_active
+        return self._request('PATCH', f'/api/integrations/webhooks/{webhook_id}', json=payload)
+
+    def test_webhook(self, webhook_id: int) -> Dict[str, Any]:
+        """Send a test event to a configured webhook."""
+        return self._request('POST', f'/api/integrations/webhooks/{webhook_id}/test')
+
+    def delete_webhook(self, webhook_id: int) -> Any:
+        """Delete a configured webhook."""
+        return self._request('DELETE', f'/api/integrations/webhooks/{webhook_id}')
+
+    def get_targeting_keywords(self) -> Any:
+        """List saved ad-targeting keywords."""
+        return self._request('GET', '/api/targeting-keywords')
+
+    def add_targeting_keyword(self, keyword: str) -> Dict[str, Any]:
+        """Add an ad-targeting keyword for proposal generation."""
+        return self._request('POST', '/api/targeting-keywords', json={"keyword": keyword})
+
+    def delete_targeting_keyword(self, keyword_id: int) -> Any:
+        """Remove a saved ad-targeting keyword."""
+        return self._request('DELETE', f'/api/targeting-keywords/{keyword_id}')
+
+    def propose_keyword_targeting(self, keywords: Optional[List[str]] = None) -> Dict[str, Any]:
+        """Generate targeting proposals from saved or supplied keywords for human review in the app."""
+        payload: Dict[str, Any] = {}
+        if keywords:
+            payload["keywords"] = keywords
+        return self._request('POST', '/api/targeting-keywords/propose', json=payload or None)
+
+    def get_watchlist_rules(self) -> Any:
+        """List conditional watchlist automation rules."""
+        return self._request('GET', '/api/user/watchlist-rules')
+
+    def create_watchlist_rule(self, **payload: Any) -> Dict[str, Any]:
+        """Create a conditional watchlist rule."""
+        return self._request('POST', '/api/user/watchlist-rules', json=payload)
+
+    def update_watchlist_rule(
+        self,
+        rule_id: int,
+        enabled: Optional[bool] = None,
+        channels: Optional[List[str]] = None,
+        threshold: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Enable, disable, or update a conditional watchlist rule."""
+        payload: Dict[str, Any] = {}
+        if enabled is not None:
+            payload["enabled"] = enabled
+        if channels is not None:
+            payload["channels"] = channels
+        if threshold is not None:
+            payload["threshold"] = threshold
+        return self._request('PATCH', f'/api/user/watchlist-rules/{rule_id}', json=payload)
+
+    def delete_watchlist_rule(self, rule_id: int) -> Any:
+        """Delete a conditional watchlist rule."""
+        return self._request('DELETE', f'/api/user/watchlist-rules/{rule_id}')
+
+    def get_notification_preferences(self) -> Dict[str, Any]:
+        """Get email, Slack, webhook, and push notification preferences."""
+        return self._request('GET', '/api/user/notification-preferences')
+
+    def update_notification_preferences(self, preferences: Dict[str, bool]) -> Dict[str, Any]:
+        """Update account notification preferences."""
+        return self._request('PUT', '/api/user/notification-preferences', json=preferences)
+
+    def get_paid_media_targets(self) -> Any:
+        """List saved paid media CPA and ROAS targets."""
+        return self._request('GET', '/api/paid-media/targets')
+
+    def set_paid_media_targets(
+        self,
+        platform: str,
+        account_id: str,
+        campaign_id: Optional[str] = None,
+        target_cpa: Optional[float] = None,
+        target_roas: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Set or update paid media CPA or ROAS guardrail targets for an ad account or campaign."""
+        payload: Dict[str, Any] = {
+            "platform": platform,
+            "account_id": account_id,
+        }
+        if campaign_id is not None:
+            payload["campaign_id"] = campaign_id
+        if target_cpa is not None:
+            payload["target_cpa"] = target_cpa
+        if target_roas is not None:
+            payload["target_roas"] = target_roas
+        return self._request('PUT', '/api/paid-media/targets', json=payload)
+
+    def get_paid_media_alerts(self, status: Optional[str] = None, limit: int = 20) -> Any:
+        """List paid media guardrail alerts."""
+        params: Dict[str, Any] = {"limit": limit}
+        if status:
+            params["status"] = status
+        return self._request('GET', '/api/paid-media/alerts', params=params)
+
+    def acknowledge_paid_media_alert(self, alert_id: int) -> Dict[str, Any]:
+        """Acknowledge a paid media guardrail alert."""
+        return self._request('POST', f'/api/paid-media/alerts/{alert_id}/acknowledge')
+
+    def invite_organization_member(self, email: str, role: str = "member") -> Dict[str, Any]:
+        """Invite a member to the organization (requires owner or admin permissions)."""
+        return self._request('POST', '/api/org/invite', json={"email": email, "role": role})
+
 
     # --- Visitor Tracking Methods ---
 

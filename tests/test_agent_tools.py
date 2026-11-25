@@ -283,3 +283,125 @@ def test_list_ad_platforms_returns_connection_state_only():
     assert result["result"]["platforms"][0]["campaign_selected"] is True
     encoded = json.dumps(result)
     assert "123-456-7890" not in encoded and "Secret Q4" not in encoded
+
+
+def test_ask_workspace_and_list_integrations_read_only_and_sanitized():
+    client, ro_tools = _tools(allow_writes=False)
+    assert {"ask_workspace", "list_integrations", "list_webhooks", "list_targeting_keywords",
+            "get_notification_preferences", "list_watchlist_rules", "list_paid_media_alerts"} <= set(ro_tools.names)
+
+    client._request = MagicMock(return_value={"answer": "Beauty up +42% in US", "filters_applied": {"region": "US"}})
+    res = ro_tools.call("ask_workspace", {"question": "What is trending in US clothing?"})
+    assert res["result"]["answer"] == "Beauty up +42% in US"
+    assert client._request.call_args.args == ("POST", "/api/assistant/ask")
+    assert client._request.call_args.kwargs["json"]["read_only"] is True
+    assert client._request.call_args.kwargs["json"]["surface"] == "mcp"
+
+    client._request = MagicMock(side_effect=[
+        {"ad_platforms": True, "slack": True},
+        {"providers": [{"platform": "meta_ads", "display_name": "Meta Ads", "configured": True, "is_connected": True, "selection": {"account_id": "act_secret"}}]},
+        {"connected": True, "channel_name": "#alerts", "access_token": "xoxb-secret"},
+        {"connected": False},
+        {"connected": True, "pixel_id": "px_123", "access_token": "EAAG-secret"},
+    ])
+    integ = ro_tools.call("list_integrations", {})
+    encoded = json.dumps(integ)
+    assert integ["result"]["ad_platforms"]["connected"] == 1
+    assert integ["result"]["slack"]["channel_name"] == "#alerts"
+    assert integ["result"]["meta_capi"]["pixel_id"] == "px_123"
+    assert "act_secret" not in encoded and "xoxb-secret" not in encoded and "EAAG-secret" not in encoded
+
+
+def test_tool_output_strips_credentials_except_one_time_webhook_secret():
+    client, ro_tools = _tools(allow_writes=False)
+    client._request = MagicMock(return_value=[{
+        "id": 9,
+        "url": "https://example.com/hook",
+        "trigger_type": "trend_velocity",
+        "signing_secret": "whsec_hidden",
+        "access_token": "tok_hidden",
+        "refresh_token": "ref_hidden",
+        "password_hash": "ph_hidden",
+        "key_hash": "kh_hidden",
+        "client_secret": "cs_hidden",
+        "full_key": "ltc_live_hidden",
+    }])
+    listed = ro_tools.call("list_webhooks", {})
+    encoded_list = json.dumps(listed)
+    for leaked in ("whsec_hidden", "tok_hidden", "ref_hidden", "ph_hidden", "kh_hidden", "cs_hidden", "ltc_live_hidden"):
+        assert leaked not in encoded_list
+
+    client, wr_tools = _tools(allow_writes=True)
+    client._request = MagicMock(return_value={
+        "id": 10,
+        "url": "https://example.com/hook",
+        "signing_secret": "whsec_once",
+        "access_token": "tok_never",
+        "client_secret": "cs_never",
+    })
+    created = wr_tools.call("create_webhook", {"url": "https://example.com/hook", "trigger_type": "trend_velocity"})
+    assert created["result"]["signing_secret"] == "whsec_once"
+    assert "access_token" not in created["result"]
+    assert "client_secret" not in created["result"]
+
+
+def test_agentic_write_tools_and_excluded_sensitive_actions():
+    _, ro_tools = _tools(allow_writes=False)
+    for write_name in (
+        "get_integration_connect_url",
+        "update_ad_platform_mode",
+        "sync_ad_platform",
+        "connect_meta_capi",
+        "configure_slack_channel",
+        "disconnect_slack",
+        "create_webhook",
+        "test_webhook",
+        "delete_webhook",
+        "add_targeting_keyword",
+        "propose_keyword_targeting",
+        "delete_from_watchlist",
+        "toggle_watchlist_rule",
+        "update_notification_preferences",
+        "set_paid_media_targets",
+        "acknowledge_paid_media_alert",
+    ):
+        assert write_name not in ro_tools.names
+
+    client, wr_tools = _tools(allow_writes=True)
+    for forbidden in (
+        "approve_targeting_proposal",
+        "create_api_key",
+        "delete_api_key",
+        "delete_account",
+        "invite_organization_member",
+    ):
+        assert forbidden not in wr_tools.names
+
+    client._request = MagicMock(return_value={"auth_url": "https://oauth.example.com/reddit"})
+    res = wr_tools.call("get_integration_connect_url", {"provider": "reddit_ads"})
+    assert res["result"]["auth_url"] == "https://oauth.example.com/reddit"
+    assert client._request.call_args.args == ("GET", "/api/integrations/ads/reddit_ads/auth")
+
+    # Shopify requires a store domain
+    err = wr_tools.call("get_integration_connect_url", {"provider": "shopify"})
+    assert "error" in err
+
+    client._request = MagicMock(return_value={"success": True})
+    wr_tools.call("update_ad_platform_mode", {"platform": "reddit_ads", "auto_apply_mode": "ask", "trend_categories": ["Gaming"]})
+    assert client._request.call_args.args == ("PUT", "/api/integrations/ads/reddit_ads/selection")
+    assert client._request.call_args.kwargs["json"] == {"auto_apply_mode": "ask", "trend_categories": ["Gaming"]}
+
+    client._request = MagicMock(return_value={"id": 4, "keyword": "streetwear"})
+    wr_tools.call("add_targeting_keyword", {"keyword": "streetwear"})
+    assert client._request.call_args.args == ("POST", "/api/targeting-keywords")
+    assert client._request.call_args.kwargs["json"] == {"keyword": "streetwear"}
+
+    client._request = MagicMock(return_value={"id": 7, "enabled": False})
+    wr_tools.call("toggle_watchlist_rule", {"rule_id": 7, "enabled": False})
+    assert client._request.call_args.args == ("PATCH", "/api/user/watchlist-rules/7")
+    assert client._request.call_args.kwargs["json"] == {"enabled": False}
+
+    client._request = MagicMock(return_value={"platform": "google_ads", "account_id": "123", "target_cpa": 24.5})
+    wr_tools.call("set_paid_media_targets", {"platform": "google_ads", "account_id": "123", "target_cpa": 24.5})
+    assert client._request.call_args.args == ("PUT", "/api/paid-media/targets")
+    assert client._request.call_args.kwargs["json"] == {"platform": "google_ads", "account_id": "123", "target_cpa": 24.5}

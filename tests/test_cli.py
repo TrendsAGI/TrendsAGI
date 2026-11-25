@@ -426,3 +426,49 @@ def test_table_rendering():
 def test_npm_package_ships_the_same_spec():
     npm_spec = Path(__file__).resolve().parents[1] / "npm" / "cli_spec.json"
     assert json.loads(npm_spec.read_text()) == cli.load_spec(), "run: cp src/trendsagi/cli_spec.json npm/"
+
+
+def test_ask_integrations_keywords_paid_media_and_api_keys_commands(api, capsys, monkeypatch):
+    monkeypatch.setenv("TRENDSAGI_API_KEY", KEY)
+    api.routes[("POST", "/api/assistant/ask")] = (200, {"answer": "Clothing rising in US"}, "application/json")
+    api.routes[("GET", "/api/integrations/ads/reddit_ads/auth")] = (200, {"auth_url": "https://reddit.test"}, "application/json")
+    api.routes[("PUT", "/api/integrations/ads/reddit_ads/selection")] = (200, {"success": True}, "application/json")
+    api.routes[("POST", "/api/integrations/ads/reddit_ads/sync-now")] = (200, {"queued": True}, "application/json")
+    api.routes[("GET", "/api/integrations/slack/auth")] = (200, {"auth_url": "https://slack.test"}, "application/json")
+    api.routes[("GET", "/api/integrations/shopify/auth")] = (200, {"auth_url": "https://shopify.test"}, "application/json")
+    api.routes[("POST", "/api/integrations/meta-capi/connect")] = (200, {"success": True}, "application/json")
+    api.routes[("POST", "/api/targeting-keywords")] = (200, {"id": 5, "keyword": "sneakers"}, "application/json")
+    api.routes[("PATCH", "/api/user/watchlist-rules/3")] = (200, {"id": 3, "enabled": True}, "application/json")
+    api.routes[("PUT", "/api/paid-media/targets")] = (200, {"target_cpa": 22.0}, "application/json")
+    api.routes[("POST", "/api/user/api-keys")] = (200, {"id": 8, "full_key": "ltc_live_abc"}, "application/json")
+
+    assert run(capsys, "ask", "What is trending in US clothing?", "--read-only")[0] == 0
+    assert api.calls[-1]["body"] == {"question": "What is trending in US clothing?", "surface": "cli", "read_only": True}
+
+    assert run(capsys, "ads", "connect", "reddit_ads")[0] == 0
+    assert api.calls[-1]["path"] == "/api/integrations/ads/reddit_ads/auth"
+
+    assert run(capsys, "ads", "mode", "reddit_ads", "--auto-apply-mode", "ask", "--categories", "Gaming,Apparel")[0] == 0
+    assert api.calls[-1]["body"] == {"auto_apply_mode": "ask", "trend_categories": ["Gaming", "Apparel"]}
+
+    assert run(capsys, "ads", "sync", "reddit_ads")[0] == 0
+    assert api.calls[-1]["path"] == "/api/integrations/ads/reddit_ads/sync-now"
+
+    assert run(capsys, "integrations", "slack-auth")[0] == 0
+    assert run(capsys, "integrations", "shopify-auth", "--shop", "acme.myshopify.com")[0] == 0
+    assert api.calls[-1]["query"] == {"shop": "acme.myshopify.com"}
+
+    assert run(capsys, "integrations", "meta-capi-connect", "--pixel-id", "123", "--access-token", "tok")[0] == 0
+    assert api.calls[-1]["body"] == {"pixel_id": "123", "access_token": "tok"}
+
+    assert run(capsys, "keywords", "add", "sneakers")[0] == 0
+    assert api.calls[-1]["body"] == {"keyword": "sneakers"}
+
+    assert run(capsys, "watchlist", "toggle-rule", "3", "--enabled", "true")[0] == 0
+    assert api.calls[-1]["body"] == {"enabled": True}
+
+    assert run(capsys, "paid-media", "set-targets", "--platform", "meta_ads", "--account", "act_1", "--target-cpa", "22")[0] == 0
+    assert api.calls[-1]["body"] == {"platform": "meta_ads", "account_id": "act_1", "target_cpa": 22.0}
+
+    assert run(capsys, "api-keys", "create", "ci-runner")[0] == 0
+    assert api.calls[-1]["body"] == {"name": "ci-runner"}

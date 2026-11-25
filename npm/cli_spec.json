@@ -24,6 +24,17 @@
       "help": "Show the account and plan the API key belongs to, and today's API usage."
     },
     {
+      "name": "ask",
+      "help": "Ask TrendsAGI anything about live trends (filtered by region or category), integrations, or workspace setup.",
+      "method": "POST",
+      "path": "/api/assistant/ask",
+      "args": [{"name": "question", "in": "body", "stdin": true, "help": "Question to ask TrendsAGI, or - to read it from standard input."}],
+      "options": [
+        {"flag": "surface", "default": "cli", "choices": ["cli", "mcp", "web", "ios"], "help": "Request surface (default cli)."},
+        {"flag": "read-only", "param": "read_only", "type": "flag", "help": "Run read-only without workspace mutations."}
+      ]
+    },
+    {
       "name": "trends",
       "help": "Trending topics with measured volume, velocity and growth.",
       "commands": [
@@ -382,6 +393,23 @@
           "method": "DELETE",
           "path": "/api/user/interests/{interest_id}",
           "args": [{"name": "interest_id", "type": "int", "help": "Watchlist item ID (see 'watchlist list')."}]
+        },
+        {
+          "name": "rules",
+          "help": "List conditional watchlist rules.",
+          "method": "GET",
+          "path": "/api/user/watchlist-rules",
+          "table": {"rows": "rules", "columns": ["id", "name", "rule_type", "enabled", "last_triggered_at"]}
+        },
+        {
+          "name": "toggle-rule",
+          "help": "Enable or disable a conditional watchlist rule.",
+          "method": "PATCH",
+          "path": "/api/user/watchlist-rules/{rule_id}",
+          "args": [{"name": "rule_id", "type": "int", "help": "Rule ID (see 'watchlist rules')."}],
+          "options": [
+            {"flag": "enabled", "type": "bool", "required": true, "help": "true to enable, false to pause."}
+          ]
         }
       ]
     },
@@ -625,11 +653,45 @@
           "table": {"rows": "providers", "columns": ["platform", "display_name", "configured", "is_connected", "last_synced_at"]}
         },
         {
+          "name": "connect",
+          "help": "Get an OAuth URL to connect an ad platform in your browser.",
+          "method": "GET",
+          "path": "/api/integrations/ads/{platform}/auth",
+          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "options": [
+            {"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}
+          ]
+        },
+        {
+          "name": "mode",
+          "help": "Set targeting mode (off, ask, auto), trend categories, or strict safety on a connected ad platform.",
+          "method": "PUT",
+          "path": "/api/integrations/ads/{platform}/selection",
+          "data": true,
+          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "options": [
+            {"flag": "auto-apply-mode", "param": "auto_apply_mode", "choices": ["off", "ask", "auto"], "help": "Targeting mode: off, ask (propose for app approval), or auto."},
+            {"flag": "categories", "param": "trend_categories", "type": "list", "metavar": "A,B", "help": "Comma-separated trend categories to monitor."},
+            {"flag": "strict-safety", "param": "strict_safety", "type": "bool", "help": "Guardrails (recommended true)."},
+            {"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}
+          ]
+        },
+        {
+          "name": "sync",
+          "help": "Trigger an immediate sync for a connected ad platform.",
+          "method": "POST",
+          "path": "/api/integrations/ads/{platform}/sync-now",
+          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "options": [
+            {"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}
+          ]
+        },
+        {
           "name": "resources",
           "help": "List accounts, campaigns, ad groups and ads on a connected platform.",
           "method": "GET",
           "path": "/api/integrations/ads/{platform}/resources",
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads"], "help": "Ad platform."}],
+          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
           "options": [
             {"flag": "account", "param": "account_id", "help": "Scope to an account."},
             {"flag": "campaign", "param": "campaign_id", "help": "Scope to a campaign."},
@@ -643,7 +705,7 @@
           "method": "POST",
           "path": "/api/integrations/ads/{platform}/preview",
           "data": true,
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads"], "help": "Ad platform."}],
+          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
           "options": [
             {"flag": "trend", "param": "trend_id", "type": "int", "required": true, "help": "Trend ID to build the change from."},
             {"flag": "level", "param": "apply_level", "choices": ["campaign", "ad_group", "ad"], "help": "Level to change."},
@@ -676,7 +738,7 @@
           "method": "POST",
           "path": "/api/integrations/ads/{platform}/apply",
           "data": true,
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads"], "help": "Ad platform."}],
+          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
           "options": [
             {"flag": "trend", "param": "trend_id", "type": "int", "required": true, "help": "Trend ID to build the change from."},
             {"flag": "level", "param": "apply_level", "choices": ["campaign", "ad_group", "ad"], "help": "Level to change."},
@@ -693,7 +755,7 @@
           "help": "List the trend-to-ads stream configurations for a platform.",
           "method": "GET",
           "path": "/api/integrations/ads/{platform}/stream-configs",
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads"], "help": "Ad platform."}],
+          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
           "options": [{"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}]
         },
         {
@@ -703,7 +765,7 @@
           "path": "/api/integrations/ads/{platform}/stream-configs/{stream_id}",
           "data": true,
           "args": [
-            {"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads"], "help": "Ad platform."},
+            {"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."},
             {"name": "stream_id", "type": "int", "help": "Stream ID (see 'ads streams')."}
           ],
           "options": [
@@ -722,7 +784,7 @@
           "help": "List report templates and fields for a platform.",
           "method": "GET",
           "path": "/api/integrations/ads/reporting/catalog",
-          "args": [{"name": "platform", "in": "query", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads"], "help": "Ad platform."}],
+          "args": [{"name": "platform", "in": "query", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
           "options": [{"flag": "client", "param": "client_id", "help": "Client mapping."}]
         },
         {
@@ -731,7 +793,7 @@
           "method": "POST",
           "path": "/api/integrations/ads/reporting/preview",
           "data": true,
-          "args": [{"name": "platform", "in": "body", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads"], "help": "Ad platform."}],
+          "args": [{"name": "platform", "in": "body", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
           "options": [
             {"flag": "level", "required": true, "choices": ["campaign", "ad_group", "ad"], "help": "Report level."},
             {"flag": "start", "param": "date_range.start_date", "required": true, "metavar": "DATE", "help": "Start date (YYYY-MM-DD)."},
@@ -749,7 +811,7 @@
           "path": "/api/integrations/ads/reporting/export",
           "data": true,
           "output": "raw",
-          "args": [{"name": "platform", "in": "body", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads"], "help": "Ad platform."}],
+          "args": [{"name": "platform", "in": "body", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
           "options": [
             {"flag": "level", "required": true, "choices": ["campaign", "ad_group", "ad"], "help": "Report level."},
             {"flag": "start", "param": "date_range.start_date", "required": true, "metavar": "DATE", "help": "Start date (YYYY-MM-DD)."},
@@ -799,6 +861,208 @@
             {"flag": "hours", "param": "lookback_hours", "type": "int", "help": "Lookback window in hours (default 168)."},
             {"flag": "provider", "help": "One provider."}
           ]
+        },
+        {
+          "name": "slack-auth",
+          "help": "Get an OAuth URL to connect Slack.",
+          "method": "GET",
+          "path": "/api/integrations/slack/auth"
+        },
+        {
+          "name": "slack-channels",
+          "help": "List Slack channels in the connected workspace.",
+          "method": "GET",
+          "path": "/api/integrations/slack/channels",
+          "table": {"rows": "channels", "columns": ["id", "name", "is_private"]}
+        },
+        {
+          "name": "slack-save",
+          "help": "Save the destination Slack channel for alerts.",
+          "method": "POST",
+          "path": "/api/integrations/slack/save-channel",
+          "options": [
+            {"flag": "channel-id", "param": "channel_id", "required": true, "help": "Slack channel ID."},
+            {"flag": "channel-name", "param": "channel_name", "help": "Slack channel display name."}
+          ]
+        },
+        {
+          "name": "slack-disconnect",
+          "help": "Disconnect the Slack integration.",
+          "method": "POST",
+          "path": "/api/integrations/slack/disconnect",
+          "confirm": "Disconnect Slack from your workspace?"
+        },
+        {
+          "name": "shopify-auth",
+          "help": "Get an OAuth URL to connect a Shopify store.",
+          "method": "GET",
+          "path": "/api/integrations/shopify/auth",
+          "options": [
+            {"flag": "shop", "required": true, "help": "Shopify store domain (e.g. brand.myshopify.com)."}
+          ]
+        },
+        {
+          "name": "shopify-disconnect",
+          "help": "Disconnect Shopify.",
+          "method": "POST",
+          "path": "/api/integrations/shopify/disconnect",
+          "confirm": "Disconnect Shopify from your workspace?"
+        },
+        {
+          "name": "meta-capi-connect",
+          "help": "Connect Meta Conversions API (CAPI) using a Pixel ID and access token.",
+          "method": "POST",
+          "path": "/api/integrations/meta-capi/connect",
+          "data": true,
+          "options": [
+            {"flag": "pixel-id", "param": "pixel_id", "required": true, "help": "Meta Pixel ID."},
+            {"flag": "access-token", "param": "access_token", "required": true, "help": "Meta Conversions API access token."},
+            {"flag": "event-name", "param": "event_name", "help": "Default event name."},
+            {"flag": "test-event-code", "param": "test_event_code", "help": "Optional Meta Test Events code."},
+            {"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}
+          ]
+        },
+        {
+          "name": "meta-capi-disconnect",
+          "help": "Disconnect Meta Conversions API.",
+          "method": "POST",
+          "path": "/api/integrations/meta-capi/disconnect",
+          "confirm": "Disconnect Meta Conversions API from your workspace?"
+        }
+      ]
+    },
+    {
+      "name": "keywords",
+      "help": "Saved ad-targeting keywords and keyword targeting proposals.",
+      "commands": [
+        {
+          "name": "list",
+          "aliases": ["ls"],
+          "help": "List saved targeting keywords.",
+          "method": "GET",
+          "path": "/api/targeting-keywords",
+          "table": {"rows": "keywords", "columns": ["id", "keyword", "created_at"]}
+        },
+        {
+          "name": "add",
+          "help": "Add a targeting keyword.",
+          "method": "POST",
+          "path": "/api/targeting-keywords",
+          "args": [{"name": "keyword", "in": "body", "help": "Keyword to save for targeting."}]
+        },
+        {
+          "name": "remove",
+          "aliases": ["rm"],
+          "help": "Remove a targeting keyword.",
+          "method": "DELETE",
+          "path": "/api/targeting-keywords/{id}",
+          "args": [{"name": "id", "type": "int", "help": "Keyword ID (see 'keywords list')."}]
+        },
+        {
+          "name": "propose",
+          "help": "Generate targeting proposals from saved or supplied keywords for approval in the app.",
+          "method": "POST",
+          "path": "/api/targeting-keywords/propose",
+          "options": [
+            {"flag": "keywords", "type": "list", "metavar": "A,B", "help": "Optional comma-separated keywords instead of all saved keywords."}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "notifications",
+      "help": "Account alert and notification delivery preferences.",
+      "commands": [
+        {
+          "name": "prefs",
+          "help": "Show notification preferences.",
+          "method": "GET",
+          "path": "/api/user/notification-preferences"
+        },
+        {
+          "name": "set",
+          "help": "Update notification preferences with JSON (e.g. --data '{\"email_alerts\":true}').",
+          "method": "PUT",
+          "path": "/api/user/notification-preferences",
+          "data": true
+        }
+      ]
+    },
+    {
+      "name": "paid-media",
+      "help": "Paid media CPA/ROAS guardrails and alerts.",
+      "commands": [
+        {
+          "name": "targets",
+          "help": "List paid media CPA and ROAS targets.",
+          "method": "GET",
+          "path": "/api/paid-media/targets",
+          "table": {"rows": "targets", "columns": ["platform", "account_id", "campaign_id", "target_cpa", "target_roas"]}
+        },
+        {
+          "name": "set-targets",
+          "help": "Set CPA or ROAS guardrail targets for an ad account or campaign.",
+          "method": "PUT",
+          "path": "/api/paid-media/targets",
+          "data": true,
+          "options": [
+            {"flag": "platform", "required": true, "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."},
+            {"flag": "account", "param": "account_id", "required": true, "help": "Ad account ID."},
+            {"flag": "campaign", "param": "campaign_id", "help": "Optional campaign ID."},
+            {"flag": "target-cpa", "param": "target_cpa", "type": "float", "help": "Target cost per acquisition."},
+            {"flag": "target-roas", "param": "target_roas", "type": "float", "help": "Target return on ad spend."}
+          ]
+        },
+        {
+          "name": "alerts",
+          "help": "List paid media guardrail alerts.",
+          "method": "GET",
+          "path": "/api/paid-media/alerts",
+          "options": [
+            {"flag": "status", "choices": ["active", "acknowledged", "resolved"], "help": "Filter by alert status."},
+            {"flag": "limit", "type": "int", "help": "Maximum rows to return."}
+          ],
+          "table": {"rows": "alerts", "columns": ["id", "platform", "severity", "status", "message", "created_at"]}
+        },
+        {
+          "name": "acknowledge",
+          "help": "Acknowledge a paid media guardrail alert.",
+          "method": "POST",
+          "path": "/api/paid-media/alerts/{id}/acknowledge",
+          "args": [{"name": "id", "type": "int", "help": "Alert ID (see 'paid-media alerts')."}]
+        }
+      ]
+    },
+    {
+      "name": "api-keys",
+      "help": "Manage API keys from the CLI (session or privileged key required; never exposed via MCP).",
+      "commands": [
+        {
+          "name": "list",
+          "aliases": ["ls"],
+          "help": "List API keys for this account.",
+          "method": "GET",
+          "path": "/api/user/api-keys",
+          "table": {"rows": "", "columns": ["id", "name", "prefix", "last_used_at", "created_at"]}
+        },
+        {
+          "name": "create",
+          "help": "Create a new API key (prints full_key once).",
+          "method": "POST",
+          "path": "/api/user/api-keys",
+          "args": [{"name": "name", "in": "body", "help": "Descriptive label for the API key."}],
+          "options": [
+            {"flag": "permissions", "type": "list", "metavar": "A,B", "help": "Optional comma-separated permission scopes."}
+          ]
+        },
+        {
+          "name": "revoke",
+          "aliases": ["rm"],
+          "help": "Revoke and delete an API key.",
+          "method": "DELETE",
+          "path": "/api/user/api-keys/{key_id}",
+          "args": [{"name": "key_id", "type": "int", "help": "API key ID (see 'api-keys list')."}],
+          "confirm": "Revoke API key {key_id}? Anything using it will immediately fail."
         }
       ]
     },

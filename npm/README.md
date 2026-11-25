@@ -46,12 +46,17 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | `insights` | AI insights: `get`, `generate`, `status`, `search` |
 | `recommendations` (`recs`) | `list`, `action`, `feedback` |
 | `crisis` | `list`, `action` (acknowledge, archive, reopen) |
-| `watchlist` | `list`, `add`, `remove` |
+| `ask` | Ask TrendsAGI across filtered trends, integrations, and workspace setup |
+| `watchlist` | `list`, `add`, `remove`, `rules`, `toggle-rule` |
+| `keywords` | `list`, `add`, `remove`, `propose` |
+| `notifications` | `prefs`, `set` |
+| `paid-media` | `targets`, `set-targets`, `alerts`, `acknowledge` |
 | `sql`, `schema` | One read-only PostgreSQL SELECT over your data, and the tables it can read |
 | `tools`, `find` | The agent tools (`list`, `call`), and whether TrendsAGI can do a task |
 | `webhooks`, `exports` | Create, change, test and run webhooks and data exports |
-| `ads` | Connected ad platforms: `providers`, `resources`, `preview`, `apply`, `streams`, `report`, `report-export` |
-| `integrations` | `availability`, `status`, `health`, `value` |
+| `ads` | Connected ad platforms: `providers`, `connect`, `mode`, `sync`, `resources`, `preview`, `apply`, `streams`, `report`, `report-export` |
+| `integrations` | `availability`, `status`, `health`, `value`, `slack-*`, `shopify-*`, `meta-capi-*` |
+| `api-keys` | `list`, `create`, `revoke` |
 | `stream` | Live trend updates |
 | `usage`, `status`, `api` | API usage, service status, and any endpoint without its own command |
 
