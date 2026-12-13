@@ -205,9 +205,103 @@
       ]
     },
     {
+      "name": "products",
+      "help": "Tracked emerging products, software launches, and search volume.",
+      "commands": [
+        {
+          "name": "list",
+          "aliases": ["ls"],
+          "help": "List tracked products and software launches.",
+          "method": "GET",
+          "path": "/api/products",
+          "options": [
+            {"flag": "q", "help": "Filter by product name, brand, or description."},
+            {"flag": "geo", "help": "Two-letter market code (e.g. US, GB)."},
+            {"flag": "category", "help": "Filter by category."},
+            {"flag": "type", "param": "product_type", "choices": ["physical", "software"], "help": "Product type."},
+            {"flag": "marketplace", "help": "Marketplace filter (e.g. amazon, shopify, tiktok_shop)."},
+            {"flag": "source", "choices": ["tiktok", "dossier", "launch", "multi"], "help": "Discovery source."},
+            {"flag": "lifecycle", "choices": ["breakout", "sustained", "viral_spike", "emerging", "fading"], "help": "Lifecycle stage."},
+            {"flag": "sort", "choices": ["score", "views", "velocity", "mentions", "search_volume", "newest"], "default": "score", "help": "Sort order."},
+            {"flag": "limit", "type": "int", "default": 24, "help": "Rows to return, 1-100."},
+            {"flag": "offset", "type": "int", "help": "Rows to skip."}
+          ],
+          "table": {"rows": "products", "columns": ["id", "name", "category", "product_type", "lifecycle", "trend_score", "search_volume", "tiktok_total_views"]}
+        },
+        {
+          "name": "get",
+          "help": "Show full details, search interest, ad evidence, and videos for one product.",
+          "method": "GET",
+          "path": "/api/products/{product_id}",
+          "args": [{"name": "product_id", "type": "int", "help": "Product ID (see 'products list')."}],
+          "table": {"kind": "object"}
+        },
+        {
+          "name": "search-volume",
+          "help": "Fetch 30-day cached or live Google Search Volume, CPC, and 12-month history for a product.",
+          "method": "POST",
+          "path": "/api/products/{product_id}/search-volume",
+          "args": [{"name": "product_id", "type": "int", "help": "Product ID."}],
+          "options": [{"flag": "geo", "default": "US", "help": "Two-letter market code."}],
+          "table": {"kind": "object"}
+        },
+        {
+          "name": "deep-dive",
+          "help": "Run a credit-backed Deep Dive for a product (reserves 1 credit; refunded on zero data).",
+          "method": "POST",
+          "path": "/api/products/{product_id}/deep-dive",
+          "args": [{"name": "product_id", "type": "int", "help": "Product ID."}],
+          "options": [{"flag": "geo", "default": "US", "help": "Two-letter market code."}],
+          "confirm": "Run a Deep Dive for product {product_id}? It reserves 1 credit (refunded if zero data is found).",
+          "table": {"kind": "object"}
+        }
+      ]
+    },
+    {
+      "name": "meta-trends",
+      "help": "Macro trend clusters (Meta Trends) and commercial Deep Dives.",
+      "commands": [
+        {
+          "name": "list",
+          "aliases": ["ls"],
+          "help": "List Meta Trends clustering multi-signal topics.",
+          "method": "GET",
+          "path": "/api/meta-trends",
+          "options": [
+            {"flag": "q", "help": "Filter by label or theme."},
+            {"flag": "category", "help": "Filter by category."},
+            {"flag": "commercial", "param": "commercial_only", "type": "flag", "help": "Only commercial Meta Trends."},
+            {"flag": "limit", "type": "int", "default": 24, "help": "Rows to return, 1-60."},
+            {"flag": "offset", "type": "int", "help": "Rows to skip."}
+          ],
+          "table": {"rows": "meta_trends", "columns": ["id", "label", "category", "cluster_score", "signal_count", "product_count"]}
+        },
+        {
+          "name": "deep-dive",
+          "help": "Run a credit-backed Deep Dive for a Meta Trend (reserves 1 credit; refunded on zero data).",
+          "method": "POST",
+          "path": "/api/meta-trends/deep-dive",
+          "args": [{"name": "label", "in": "body", "help": "Meta Trend label or cluster title."}],
+          "options": [
+            {"flag": "id", "param": "id", "type": "int", "help": "Optional Meta Trend ID."},
+            {"flag": "geo", "default": "US", "help": "Two-letter market code."}
+          ],
+          "confirm": "Run a Deep Dive for Meta Trend '{label}'? It reserves 1 credit (refunded if zero data is found).",
+          "table": {"kind": "object"}
+        }
+      ]
+    },
+    {
       "name": "credits",
       "help": "Credit balances and one-time packs.",
       "commands": [
+        {
+          "name": "deep-dive",
+          "help": "Show the Deep Dive & AI credit balance.",
+          "method": "GET",
+          "path": "/api/user/credits",
+          "table": {"kind": "object"}
+        },
         {
           "name": "social-evidence",
           "help": "Show the Social Evidence credit balance.",

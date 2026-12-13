@@ -2,6 +2,32 @@
 
 All notable changes to the official TrendsAGI Python client are documented here.
 
+## [0.25.0] - 2026-12-13
+
+### Added
+
+- **Products & Meta Trends in SDK, CLI, OpenAPI, and MCP Tools.**
+  - Added `TrendsAGIClient` methods: `list_products`, `get_product`,
+    `check_product_search_volume`, `deep_dive_product`, `list_meta_trends`,
+    `deep_dive_meta_trend`, and `get_deep_dive_credits`.
+  - Added `products` (`list`, `get`, `search-volume`, `deep-dive`),
+    `meta-trends` (`list`, `deep-dive`), and `credits deep-dive` commands to both
+    the Python CLI and the `trendsagi` npm CLI (`cli_spec.json`).
+  - Registered read-only tools (`list_trending_products`, `get_product`,
+    `list_meta_trends`, `get_deep_dive_credits`) and opt-in `allow_writes=True`
+    credit-spending tools (`check_product_search_volume`, `deep_dive_product`,
+    `deep_dive_meta_trend`) in `TrendsAGITools`.
+  - Documented all Products, Meta Trends, Search Volume, Deep Dive, and Credits
+    endpoints in `openapi.json` and bundled skills.
+
+### Changed
+
+- MCP Registry entry (`server.json`) bumped to `1.10.0` (matching the hosted
+  MCP server's updated `list_trending_products` with `geo` filter and new
+  `get_product` tool).
+- Python SDK (`pyproject.toml`) and npm CLI (`npm/package.json`) aligned at
+  `0.25.0`.
+
 ## [0.24.0] - 2026-12-13
 
 ### Added

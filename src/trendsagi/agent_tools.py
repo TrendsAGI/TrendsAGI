@@ -641,6 +641,74 @@ class TrendsAGITools:
                 handler=lambda: c.get_social_evidence_credits(),
             ),
             AgentTool(
+                name="list_trending_products",
+                title="List trending products",
+                description=(
+                    "List tracked emerging physical products and software launches scored across "
+                    "TikTok Social Pulse, Launch feeds, and trend dossiers. Filter by market geo, "
+                    "category, type, lifecycle stage, or source."
+                ),
+                parameters=_schema({
+                    "q": {"type": "string", "description": "Optional search phrase across product name, brand, or description."},
+                    "geo": {"type": "string", "description": "Optional two-letter market code, e.g. 'US' or 'GB'."},
+                    "category": {"type": "string", "description": "Optional category name."},
+                    "product_type": {"type": "string", "enum": ["physical", "software"]},
+                    "marketplace": {"type": "string", "description": "Optional marketplace (e.g. 'amazon', 'shopify', 'tiktok_shop')."},
+                    "source": {"type": "string", "enum": ["tiktok", "dossier", "launch", "multi"]},
+                    "lifecycle": {"type": "string", "enum": ["breakout", "sustained", "viral_spike", "emerging", "fading"]},
+                    "sort": {"type": "string", "enum": ["score", "views", "velocity", "mentions", "search_volume", "newest"], "default": "score"},
+                    "limit": _limit(default=10),
+                }),
+                handler=lambda q=None, geo=None, category=None, product_type=None, marketplace=None, source=None, lifecycle=None, sort="score", limit=10: c.list_products(
+                    q=q,
+                    geo=geo,
+                    category=category,
+                    product_type=product_type,
+                    marketplace=marketplace,
+                    source=source,
+                    lifecycle=lifecycle,
+                    sort=sort,
+                    limit=limit,
+                ),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_product",
+                title="Get a tracked product",
+                description=(
+                    "Get one tracked product by its numeric id, including search demand history, "
+                    "related keywords, TikTok video evidence, Meta/TikTok ads, and linked trends."
+                ),
+                parameters=_schema({"product_id": {"type": "integer", "minimum": 1}}, ["product_id"]),
+                handler=lambda product_id: c.get_product(product_id),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="list_meta_trends",
+                title="List Meta Trends",
+                description=(
+                    "List macro trend clusters (Meta Trends) connecting multi-signal topics across "
+                    "commercial categories and products."
+                ),
+                parameters=_schema({
+                    "q": {"type": "string", "description": "Optional label or theme search phrase."},
+                    "category": {"type": "string", "description": "Optional category name."},
+                    "commercial_only": {"type": "boolean", "default": False},
+                    "limit": _limit(default=10),
+                }),
+                handler=lambda q=None, category=None, commercial_only=False, limit=10: c.list_meta_trends(
+                    q=q, category=category, commercial_only=commercial_only, limit=limit
+                ),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_deep_dive_credits",
+                title="Get Deep Dive credits",
+                description="Read the account's Deep Dive and AI credit balance. Free; does not consume a credit.",
+                parameters=_schema({}),
+                handler=lambda: c.get_deep_dive_credits(),
+            ),
+            AgentTool(
                 name="enrich_trend",
                 title="Run a Deep Dive",
                 description=(
@@ -709,6 +777,58 @@ class TrendsAGITools:
                     pack_id, success_url=success_url, cancel_url=cancel_url
                 ),
                 writes=True,
+            ),
+            AgentTool(
+                name="check_product_search_volume",
+                title="Check product search volume",
+                description=(
+                    "Fetch 30-day cached or live Google Search Volume, CPC, and 12-month history "
+                    "for a tracked product."
+                ),
+                parameters=_schema({
+                    "product_id": {"type": "integer", "minimum": 1},
+                    "geo": {"type": "string", "description": "Two-letter market code. Default: US."},
+                }, ["product_id"]),
+                handler=lambda product_id, geo="US": c.check_product_search_volume(product_id, geo=geo),
+                writes=True,
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="deep_dive_product",
+                title="Deep dive a product",
+                description=(
+                    "Run an on-demand Deep Dive for a tracked product: pulls Google Search Volume/CPC, "
+                    "Search Interest curve, related commercial keywords, TikTok videos, and live Meta "
+                    "and TikTok ads. Reserves 1 Deep Dive credit (automatically refunded if zero external "
+                    "sources return data)."
+                ),
+                parameters=_schema({
+                    "product_id": {"type": "integer", "minimum": 1},
+                    "geo": {"type": "string", "description": "Two-letter market code. Default: US."},
+                }, ["product_id"]),
+                handler=lambda product_id, geo="US": c.deep_dive_product(product_id, geo=geo),
+                writes=True,
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="deep_dive_meta_trend",
+                title="Deep dive a Meta Trend",
+                description=(
+                    "Run an on-demand Deep Dive for a Meta Trend cluster: pulls Google Search Volume/CPC, "
+                    "Search Interest curve, related commercial keywords, TikTok videos, and live Meta "
+                    "and TikTok ads. Reserves 1 Deep Dive credit (automatically refunded if zero external "
+                    "sources return data)."
+                ),
+                parameters=_schema({
+                    "label": {"type": "string", "description": "Meta Trend label or cluster title."},
+                    "meta_trend_id": {"type": "integer", "minimum": 1, "description": "Optional Meta Trend ID."},
+                    "geo": {"type": "string", "description": "Two-letter market code. Default: US."},
+                }, ["label"]),
+                handler=lambda label, meta_trend_id=None, geo="US": c.deep_dive_meta_trend(
+                    label, meta_trend_id=meta_trend_id, geo=geo
+                ),
+                writes=True,
+                untrusted_output=True,
             ),
             # -- Workspace Ask AI & Integration / Workflow Tools ---------
             AgentTool(

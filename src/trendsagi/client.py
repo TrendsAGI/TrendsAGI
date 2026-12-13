@@ -569,6 +569,139 @@ class TrendsAGIClient:
         response_data = self._request('POST', f'/api/trends/{trend_id}/analyze', json=payload)
         return models.AnalysisResponse.model_validate(response_data)
 
+    # --- Products & Meta Trends Methods ---
+
+    def list_products(
+        self,
+        q: Optional[str] = None,
+        geo: Optional[str] = None,
+        category: Optional[str] = None,
+        product_type: Optional[str] = None,
+        marketplace: Optional[str] = None,
+        source: Optional[str] = None,
+        lifecycle: Optional[str] = None,
+        sort: str = "score",
+        limit: int = 24,
+        offset: int = 0,
+    ) -> Dict[str, Any]:
+        """
+        List tracked emerging products and software launches.
+
+        :param q: Search term across product name, brand, or description.
+        :param geo: Market country code, e.g. ``US`` or ``GB``.
+        :param category: Exact category filter.
+        :param product_type: ``physical`` or ``software``.
+        :param marketplace: Marketplace filter, e.g. ``amazon``, ``shopify``, ``tiktok_shop``.
+        :param source: ``tiktok``, ``dossier``, ``launch``, or ``multi``.
+        :param lifecycle: ``breakout``, ``sustained``, ``viral_spike``, ``emerging``, or ``fading``.
+        :param sort: ``score`` (default), ``views``, ``velocity``, ``mentions``, ``search_volume``, or ``newest``.
+        :param limit: Maximum items to return (1-100, default 24).
+        :param offset: Pagination offset.
+        """
+        params: Dict[str, Any] = {
+            "sort": sort or "score",
+            "limit": max(1, min(int(limit), 100)),
+            "offset": max(0, int(offset)),
+        }
+        if q:
+            params["q"] = q
+        if geo:
+            params["geo"] = geo.strip().upper()
+        if category:
+            params["category"] = category
+        if product_type:
+            params["product_type"] = product_type
+        if marketplace:
+            params["marketplace"] = marketplace
+        if source:
+            params["source"] = source
+        if lifecycle:
+            params["lifecycle"] = lifecycle
+        return self._request('GET', '/api/products', params=params)
+
+    def get_product(self, product_id: int) -> Dict[str, Any]:
+        """
+        Get one tracked product by ID, including search interest, ad intelligence,
+        TikTok video evidence, and related trends.
+        """
+        pid = int(product_id)
+        if pid <= 0:
+            raise ValueError("product_id must be positive")
+        return self._request('GET', f'/api/products/{pid}')
+
+    def check_product_search_volume(self, product_id: int, geo: str = "US") -> Dict[str, Any]:
+        """
+        Look up 30-day cached or live Google Search Volume, CPC, and 12-month history
+        for a tracked product.
+        """
+        pid = int(product_id)
+        if pid <= 0:
+            raise ValueError("product_id must be positive")
+        code = (geo or "US").strip().upper() or "US"
+        return self._request('POST', f'/api/products/{pid}/search-volume', json={"geo": code})
+
+    def deep_dive_product(self, product_id: int, geo: str = "US") -> Dict[str, Any]:
+        """
+        Run a credit-backed Deep Dive for a tracked product (reserves 1 Deep Dive credit;
+        automatically refunded if zero external sources return usable data).
+
+        Pulls Google Search Volume/CPC, Search Interest curve, related commercial keywords,
+        TikTok video evidence, and live Meta & TikTok ads.
+        """
+        pid = int(product_id)
+        if pid <= 0:
+            raise ValueError("product_id must be positive")
+        code = (geo or "US").strip().upper() or "US"
+        return self._request('POST', f'/api/products/{pid}/deep-dive', json={"geo": code})
+
+    def list_meta_trends(
+        self,
+        q: Optional[str] = None,
+        category: Optional[str] = None,
+        commercial_only: bool = False,
+        limit: int = 24,
+        offset: int = 0,
+    ) -> Dict[str, Any]:
+        """
+        List macro trend clusters (Meta Trends) connecting multi-signal topics.
+        """
+        params: Dict[str, Any] = {
+            "limit": max(1, min(int(limit), 60)),
+            "offset": max(0, int(offset)),
+        }
+        if q:
+            params["q"] = q
+        if category:
+            params["category"] = category
+        if commercial_only:
+            params["commercial_only"] = "true"
+        return self._request('GET', '/api/meta-trends', params=params)
+
+    def deep_dive_meta_trend(
+        self,
+        label: str,
+        meta_trend_id: Optional[int] = None,
+        geo: str = "US",
+    ) -> Dict[str, Any]:
+        """
+        Run a credit-backed Deep Dive for a Meta Trend cluster (reserves 1 Deep Dive credit;
+        automatically refunded if zero external sources return usable data).
+        """
+        normalized_label = (label or "").strip()
+        if not normalized_label:
+            raise ValueError("label must not be empty")
+        payload: Dict[str, Any] = {
+            "label": normalized_label,
+            "geo": (geo or "US").strip().upper() or "US",
+        }
+        if meta_trend_id is not None and int(meta_trend_id) > 0:
+            payload["id"] = int(meta_trend_id)
+        return self._request('POST', '/api/meta-trends/deep-dive', json=payload)
+
+    def get_deep_dive_credits(self) -> Dict[str, Any]:
+        """Read the account's Deep Dive & AI credit balance."""
+        return self._request('GET', '/api/user/credits')
+
     # --- Custom Reports Methods ---
 
     def generate_custom_report(self, report_request: Dict[str, Any]) -> models.CustomReport:

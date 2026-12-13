@@ -24,6 +24,11 @@ trendsagi --help
 ```bash
 trendsagi trends regions                                  # active regions with recent measured volume
 trendsagi trends list --region US --sort velocity --limit 10  # fastest-moving topics in one market
+trendsagi products list --geo US --lifecycle breakout --limit 10   # emerging physical products & software launches
+trendsagi products deep-dive 42 --geo US                           # search volume, TikTok videos & ads (1 credit)
+trendsagi meta-trends list --commercial --limit 10                 # macro trend clusters
+trendsagi meta-trends deep-dive "Clean beauty devices" --geo US    # macro theme Deep Dive (1 credit)
+trendsagi credits deep-dive                                        # Deep Dive & AI credit balance
 trendsagi trends analytics 123 --period 7d                # one trend's readings over time
 trendsagi trends dossier 123                               # source-backed story, timeline and channels
 trendsagi trends enrich 123 --module search_demand         # on-demand Deep Dive (can reserve credits)
@@ -47,7 +52,9 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | --- | --- |
 | `login`, `logout`, `whoami` | Save, forget and check the API key |
 | `trends` | Trending topics: `list`, `get`, `analytics`, `regions`, `categories`, `autocomplete`, `dossier`, `discoveries`, `enrich`, `search-demand`, `brand-momentum`, `creators`, `ask`, `social-evidence get\|run` |
-| `credits` | `social-evidence` balance, `buy-social-evidence` checkout |
+| `products` | Tracked products & launches: `list`, `get`, `search-volume`, `deep-dive` |
+| `meta-trends` | Macro trend clusters: `list`, `deep-dive` |
+| `credits` | `deep-dive` balance, `social-evidence` balance, `buy-social-evidence` checkout |
 | `insights` | AI insights: `get`, `generate`, `status`, `search` |
 | `recommendations` (`recs`) | `list`, `action`, `feedback` |
 | `crisis` | `list`, `action` (acknowledge, archive, reopen) |

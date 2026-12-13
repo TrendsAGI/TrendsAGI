@@ -99,3 +99,73 @@ def test_ask_trend_rejects_an_empty_question():
     client = _client()
     with pytest.raises(ValueError):
         client.ask_trend(7, "  ")
+
+
+def test_products_and_meta_trends_client_methods():
+    client = _client()
+    client._request.return_value = {"products": [], "total": 0}
+
+    client.list_products(q="serum", geo="us", product_type="physical", lifecycle="breakout", sort="views", limit=15)
+    assert client._request.call_args.args == ("GET", "/api/products")
+    assert client._request.call_args.kwargs["params"] == {
+        "q": "serum",
+        "geo": "US",
+        "product_type": "physical",
+        "lifecycle": "breakout",
+        "sort": "views",
+        "limit": 15,
+        "offset": 0,
+    }
+
+    client.get_product(42)
+    assert client._request.call_args.args == ("GET", "/api/products/42")
+
+    client.check_product_search_volume(42, geo="gb")
+    assert client._request.call_args.args == ("POST", "/api/products/42/search-volume")
+    assert client._request.call_args.kwargs["json"] == {"geo": "GB"}
+
+    client.deep_dive_product(42, geo="us")
+    assert client._request.call_args.args == ("POST", "/api/products/42/deep-dive")
+    assert client._request.call_args.kwargs["json"] == {"geo": "US"}
+
+    client.list_meta_trends(q="clean", commercial_only=True, limit=12)
+    assert client._request.call_args.args == ("GET", "/api/meta-trends")
+    assert client._request.call_args.kwargs["params"] == {
+        "q": "clean",
+        "commercial_only": "true",
+        "limit": 12,
+        "offset": 0,
+    }
+
+    client.deep_dive_meta_trend("Clean beauty", meta_trend_id=9, geo="uk")
+    assert client._request.call_args.args == ("POST", "/api/meta-trends/deep-dive")
+    assert client._request.call_args.kwargs["json"] == {"label": "Clean beauty", "geo": "UK", "id": 9}
+
+    client.get_deep_dive_credits()
+    assert client._request.call_args.args == ("GET", "/api/user/credits")
+
+
+def test_products_and_meta_trends_validation_and_tool_gating():
+    client = _client()
+    with pytest.raises(ValueError):
+        client.get_product(0)
+    with pytest.raises(ValueError):
+        client.deep_dive_product(-1)
+    with pytest.raises(ValueError):
+        client.deep_dive_meta_trend("   ")
+
+    read_only = TrendsAGITools(client)
+    assert {"list_trending_products", "get_product", "list_meta_trends", "get_deep_dive_credits"} <= set(read_only.names)
+    assert "check_product_search_volume" not in read_only.names
+    assert "deep_dive_product" not in read_only.names
+    assert "deep_dive_meta_trend" not in read_only.names
+
+    writable = TrendsAGITools(client, allow_writes=True)
+    assert {"check_product_search_volume", "deep_dive_product", "deep_dive_meta_trend"} <= set(writable.names)
+    annotations = {tool["name"]: tool["annotations"] for tool in writable.webmcp()}
+    assert annotations["list_trending_products"]["readOnlyHint"] is True
+    assert annotations["get_product"]["readOnlyHint"] is True
+    assert annotations["list_meta_trends"]["readOnlyHint"] is True
+    assert annotations["get_deep_dive_credits"]["readOnlyHint"] is True
+    assert annotations["deep_dive_product"]["readOnlyHint"] is False
+    assert annotations["deep_dive_meta_trend"]["readOnlyHint"] is False

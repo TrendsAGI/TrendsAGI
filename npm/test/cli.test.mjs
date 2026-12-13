@@ -329,3 +329,29 @@ test("ask, ads connect/mode/sync, integrations, keywords, watchlist rules, paid-
   assert.equal((await run(["paid-media", "set-targets", "--platform", "meta_ads", "--account", "act_1", "--target-cpa", "22"], withKey)).code, 0);
   assert.equal((await run(["api-keys", "create", "ci-runner"], withKey)).code, 0);
 });
+
+test("products, meta-trends, and credits deep-dive commands", async () => {
+  routes["GET /api/products"] = [200, { products: [{ id: 42, name: "LED Mask" }] }, "application/json"];
+  routes["GET /api/products/42"] = [200, { product: { id: 42, name: "LED Mask" } }, "application/json"];
+  routes["POST /api/products/42/deep-dive"] = [200, { status: "enriched" }, "application/json"];
+  routes["GET /api/meta-trends"] = [200, { meta_trends: [{ id: 9, label: "LED skincare" }] }, "application/json"];
+  routes["POST /api/meta-trends/deep-dive"] = [200, { status: "enriched" }, "application/json"];
+  routes["GET /api/user/credits"] = [200, { deep_dives_remaining: 4 }, "application/json"];
+
+  assert.equal((await run(["products", "list", "--geo", "US", "--type", "physical"], withKey)).code, 0);
+  assert.equal(calls[0].query.product_type, "physical");
+
+  assert.equal((await run(["products", "get", "42"], withKey)).code, 0);
+  assert.equal((await run(["products", "deep-dive", "42"], withKey)).code, 2);
+  assert.equal((await run(["products", "deep-dive", "42", "--geo", "US", "--yes"], withKey)).code, 0);
+  assert.deepEqual(calls[2].body, { geo: "US" });
+
+  assert.equal((await run(["meta-trends", "list", "--commercial"], withKey)).code, 0);
+  assert.equal(calls[3].query.commercial_only, "true");
+  assert.equal((await run(["meta-trends", "deep-dive", "LED skincare"], withKey)).code, 2);
+  assert.equal((await run(["meta-trends", "deep-dive", "LED skincare", "--id", "9", "--geo", "US", "--yes"], withKey)).code, 0);
+  assert.deepEqual(calls[4].body, { label: "LED skincare", id: 9, geo: "US" });
+
+  assert.equal((await run(["credits", "deep-dive"], withKey)).code, 0);
+  assert.equal(calls[5].path, "/api/user/credits");
+});
