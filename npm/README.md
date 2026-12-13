@@ -2,6 +2,11 @@
 
 The TrendsAGI command line: what is trending on social platforms right now, with measured volume, velocity and growth, AI insights on why each topic is moving, evidence-backed recommendations, crisis events, your watchlist and read-only SQL, from a terminal or a shell script. No dependencies; Node.js 18 or later.
 
+## Campaign replay and outcomes
+
+Run `trendsagi tools call review_trend_decisions --args '{"category":"Sports","mode":"outcomes","limit":4}'` with a connected account. For the public archive without a key, [open a replay](https://trendsagi.com/decisions?view=replay&utm_source=cli) or [request JSON](https://api.trendsagi.com/api/public/decisions?mode=replay&limit=4). Use `brief` or `commerce` for client and product review. Keep search-term and inventory files on the device.
+
+
 ```bash
 npx trendsagi login              # approve a code in your browser (or --with-token in CI)
 npx trendsagi trends list --category Technology --sort velocity --limit 10

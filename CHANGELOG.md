@@ -2,6 +2,24 @@
 
 All notable changes to the official TrendsAGI Python client are documented here.
 
+## [0.24.0] - 2026-12-13
+
+### Added
+
+- **Free Decision Tools (`review_trend_decisions` / `client.review_trend_decisions()`).**
+  Added read-only support for `/api/public/decisions` across `TrendsAGIClient`,
+  `TrendsAGITools`, `openapi.json`, and bundled skills (`replay`, `brief`,
+  `commerce`, and `outcomes` modes, clamped to `1..6` records for agents,
+  omitting API credentials). Private search-term and inventory CSV matching
+  stays on-device at `https://trendsagi.com/decisions`.
+
+### Changed
+
+- MCP Registry entry (`server.json`) bumped to `1.9.0` to include
+  `review_trend_decisions` and updated description.
+- npm CLI (`npm/package.json`) and Python SDK (`pyproject.toml`) aligned at
+  `0.24.0`.
+
 ## [0.23.0] - 2026-11-25
 
 ### Added

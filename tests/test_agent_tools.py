@@ -405,3 +405,13 @@ def test_agentic_write_tools_and_excluded_sensitive_actions():
     wr_tools.call("set_paid_media_targets", {"platform": "google_ads", "account_id": "123", "target_cpa": 24.5})
     assert client._request.call_args.args == ("PUT", "/api/paid-media/targets")
     assert client._request.call_args.kwargs["json"] == {"platform": "google_ads", "account_id": "123", "target_cpa": 24.5}
+
+
+def test_free_decision_tools_omit_credentials():
+    client, tools = _tools()
+    for mode in ("replay", "brief", "commerce", "outcomes"):
+        tools.call("review_trend_decisions", {"mode": mode, "q": "public", "limit": 12})
+        assert client._request.call_args.args == ("GET", "/api/public/decisions")
+        kw = client._request.call_args.kwargs
+        assert kw["headers"]["X-API-Key"] is None
+        assert kw["params"]["mode"] == mode and kw["params"]["limit"] == 6

@@ -260,6 +260,19 @@ class TrendsAGITools:
                 untrusted_output=True,
             ),
             AgentTool(
+                name="review_trend_decisions",
+                title="Review public trend decisions",
+                description="Free campaign replay, cited briefs, commerce checks and 24h/7d/30d outcomes. Public topics only. Match private files locally in the linked tool.",
+                parameters=_schema({
+                    "mode": {"type": "string", "enum": ["brief", "replay", "commerce", "outcomes"], "default": "brief"},
+                    "q": {"type": "string", "description": "Public topic or headline fragment."},
+                    "category": {"type": "string", "description": "Exact category, such as Sports."},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 6, "default": 4},
+                }),
+                handler=lambda **kwargs: c.review_trend_decisions(**kwargs),
+                untrusted_output=True,
+            ),
+            AgentTool(
                 name="list_trend_regions",
                 title="List active trend regions",
                 description=(

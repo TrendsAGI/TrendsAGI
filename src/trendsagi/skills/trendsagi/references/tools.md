@@ -19,6 +19,7 @@ schemas in `tools/list` are authoritative for the connected account.
 | `get_trend_ai_insights` | Audience, sentiment, themes and marketing angles | `trend_id` (required) | Plan-gated: needs trend insights. Returns `not_found` or null when no insight exists yet. |
 | `get_trend_dossier` | The source-backed story behind a label: subject, timeline, channels, content landscape, brands and products | `trend_id` (required) | Plan-gated: needs insights access. Returns `not_found` when no dossier has been generated yet. Evidence, not a measurement. |
 | `list_web_trends` | Labels found in an external trend list that may not be in the measured table yet | `limit` (1-25; default 10) | Discovery evidence only: no measured volume or velocity. `matched_trend_id` links to a measured trend when one exists. |
+| `review_trend_decisions` | Public 30-day campaign replay, cited client decision briefs, cultural commerce checks and 24h/7d/30d outcomes (including declines) | `mode` (`replay`, `brief`, `commerce`, `outcomes`; default `brief`), `q`, `category`, `limit` (1-6; default 4) | Free, read-only and unauthenticated (`/api/public/decisions`). Supply public topics only; keep private search-term and inventory CSVs on-device at `https://trendsagi.com/decisions`. |
 
 ## Trend Radar and ad targeting
 

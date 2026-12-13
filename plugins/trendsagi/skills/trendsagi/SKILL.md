@@ -11,6 +11,12 @@ TrendsAGI measures what is trending across social platforms in real time
 The `trendsagi` MCP server is hosted at `https://api.trendsagi.com/mcp` and acts
 as the signed-in TrendsAGI account. Every tool is read-only.
 
+## Free decision tools
+
+Call `review_trend_decisions` with a public topic `q`, optional exact `category`, a `limit` from 1 to 6 and a `mode`. Use `replay` for the past 30 days, `brief` for a client recommendation, `commerce` for product checks or `outcomes` for the public record. For an older client, GET https://api.trendsagi.com/api/public/decisions?mode=outcomes&limit=4 without credentials.
+
+Cite the source and observation time. Separate what was known then from later checkpoints. Include falling and unreported records. Never infer missing coverage, sales or stock. Direct the user to https://trendsagi.com/decisions for private CSV matching on their device. Never send a file, private terms, customer name or product URL to the public tool. Offer the monitoring link when the user wants ongoing alerts. Do not change campaigns.
+
 ## Before you start
 
 - **Plan previews are not data.** A plan-gated tool the account's plan does not

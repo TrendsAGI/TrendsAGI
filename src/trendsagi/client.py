@@ -178,6 +178,15 @@ class TrendsAGIClient:
 
     # --- Trends & Insights Methods ---
 
+    def review_trend_decisions(self, mode: str = "brief", q: str = "",
+                               category: str = "", limit: int = 4) -> Dict[str, Any]:
+        """Read published evidence without sending the account key or opening an ad account."""
+        if mode not in ("brief", "replay", "commerce", "outcomes"):
+            raise ValueError("Use brief, replay, commerce or outcomes")
+        return self.request("GET", "/api/public/decisions", auth=False, params={
+            "mode": mode, "q": q, "category": category, "limit": max(1, min(int(limit), 6)),
+        })
+
     def get_trends(
         self,
         sort_by: str = 'volume',

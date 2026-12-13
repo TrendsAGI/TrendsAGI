@@ -5,6 +5,11 @@
 [![Python Versions](https://img.shields.io/pypi/pyversions/trendsagi.svg)](https://pypi.org/project/trendsagi/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+## Campaign replay and outcomes
+
+Run `trendsagi tools call review_trend_decisions --args '{"category":"Sports","mode":"outcomes","limit":4}'` with a connected account. For the public archive without a key, [open a replay](https://trendsagi.com/decisions?view=replay&utm_source=cli) or [request JSON](https://api.trendsagi.com/api/public/decisions?mode=replay&limit=4). Use `brief` or `commerce` for client and product review. Keep search-term and inventory files on the device.
+
+
 Real-time trend intelligence for your code and your AI agents: what is trending on social platforms right now, with measured volume, velocity and growth, AI insights on why each topic is moving, source-backed dossiers, on-demand Deep Dives, post-level Social Evidence, evidence-backed recommendations, crisis alerts and watchlists. Paid media and growth teams use it to target what is rising, time spend to the trend curve and brief creative on measured demand.
 
 | | |
