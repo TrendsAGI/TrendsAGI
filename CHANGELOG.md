@@ -20,7 +20,7 @@ All notable changes to the official TrendsAGI Python client are documented here.
 - **One canonical skill across every surface.** The hosted MCP skill, local SDK skill, plugin skills (Claude, Grok, Cursor, Cortex, OpenAI) and `https://trendsagi.com/SKILL.md` now carry the same `SKILL.md` and references. Plugin copies now bundle the full `references/` folder.
 - The canonical skill explicitly answers end-to-end automation questions: Headless agent actions can be enabled by the signed-in owner in Agent actions or Profile > API Keys; supported API-key action requests then apply immediately and return `status: completed`/`failed` with `auto_approved: true`, while approval stays the default and budgets, bids and campaign status never change.
 - MCP server `1.14.1`: server instructions carry the same headless end-to-end guidance.
-  Plugin manifests bumped to Claude suite `1.5.1` and OpenAI plugin `1.4.1`; SDK/CLI `0.26.1`.
+  Plugin manifests bumped to Claude suite `1.5.1` and OpenAI plugin `1.4.2`; SDK/CLI `0.26.1`.
 
 ## [0.26.0] - 2026-12-14
 
