@@ -16,18 +16,10 @@ decisions — for the signed-in owner to approve in TrendsAGI.
 | Manifests | `.claude-plugin/`, `.grok-plugin/`, `.cursor-plugin/`, `.cortex-plugin/` | Claude, Grok Build / Grok Bot, Cursor, Snowflake Cortex Code |
 
 The plugin contains the hosted server declaration, plugin manifests and one
-skill. It ships no hooks, scripts, commands or executables. The skill covers the
-hosted MCP tools and also includes optional REST API and CLI reference
-instructions; an assistant may run those CLI examples in the user's terminal
-only when the user asks for that path. The OpenAI plugin lives under
-`openai/trendsagi/` in the same repository.
-
-The hosted server also publishes the same paid-media workflow as an Agent Skill
-over MCP (SEP-2640) at `skill://trendsagi/SKILL.md`. An assistant that supports
-the `io.modelcontextprotocol/skills` extension discovers it automatically, so a
-server-side skill update does not need a plugin release. The bundled
-`skills/trendsagi/SKILL.md` remains the fallback for assistants that do not
-support the extension.
+skill. It ships no hooks, scripts, commands or executables. The skill explains
+when to use the hosted MCP tools and includes optional REST examples that call
+only `https://api.trendsagi.com` when the user asks for that path. The OpenAI
+plugin lives under `openai/trendsagi/` in the same repository.
 
 ## Interactive Trend Radar
 
@@ -124,10 +116,9 @@ plan's API keys.
   TrendsAGI and approve the assistant on a consent page that names it and shows
   where access is sent. TrendsAGI then issues that connection its own API key,
   listed as "AI connector: <assistant>" under Profile > API Keys; delete it to
-  disconnect. The optional REST/CLI examples in the skill may use a TrendsAGI
-  API key from `TRENDSAGI_API_KEY` or the CLI's saved login at
-  `~/.config/trendsagi/config.json` when the user chooses that path; it is sent
-  only to `https://api.trendsagi.com`. Never print it.
+  disconnect. The optional REST examples in the skill may use a TrendsAGI API
+  key from `TRENDSAGI_API_KEY` when the user chooses that path; it is sent only
+  to `https://api.trendsagi.com`. Never print it.
 - **What TrendsAGI receives:** only the tool requests the assistant sends, such
   as a category, a search phrase or a trend id, never your conversation. Those
   requests are logged like any other API call.

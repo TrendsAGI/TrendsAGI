@@ -30,15 +30,9 @@ approve/revert/dismiss, enabling auto-apply and targeting keywords. Always show
 the `approval_url`, explain the exact preview, and poll `get_agent_action` for
 the result instead of repeating the request.
 
-This file is also the single canonical skill for the hosted MCP server, the
-SDK/local MCP server, the plugin distributions and the public setup URL
-<https://trendsagi.com/SKILL.md>. It connects one agent to one existing
-TrendsAGI account. The account owner must have API access. Setup lives at
-<https://app.trendsagi.com/agent-setup>. In an agent chat, the person can send:
-
-```text
-set up https://trendsagi.com/SKILL.md
-```
+This skill connects one agent to one existing TrendsAGI account. The account
+owner must have API access. Setup lives at
+<https://app.trendsagi.com/agent-setup>.
 
 ## End-to-end automation and headless mode
 
@@ -90,7 +84,7 @@ returns `auto_approved`/`completed`.
 
 ## Set up
 
-### Option A: API key (works in any chat agent)
+### API key setup
 
 Ask the account owner for a TrendsAGI API key. It starts with `ltc_live_`.
 They can copy one from <https://app.trendsagi.com/agent-setup> or
@@ -128,33 +122,8 @@ X-API-Key: <api-key>
 Base URL: `https://api.trendsagi.com`
 
 If your host cannot make outbound HTTP requests with a header, or cannot run
-a shell command, say so and point the person to the app or the CLI. Do not
-pretend to have connected to TrendsAGI.
-
-### Option B: CLI login (works in a shell)
-
-Use this when the agent can run commands and the person can approve a short
-code in a browser. It saves a login and does not require copying a key.
-
-```bash
-npx trendsagi login
-```
-
-The command prints a code and a URL. The person approves it at
-<https://app.trendsagi.com/oauth/device>. Verify:
-
-```bash
-npx trendsagi whoami
-```
-
-If the plan has no free key slot, skip `login` and use the key from the setup
-wizard as `TRENDSAGI_API_KEY`; the CLI reads it without saving a second key.
-If `login` fails with `api_keys_quota_reached`, ask the person for the key from
-the setup wizard instead of retrying.
-
-The npm and Python packages install the same commands and share the saved
-login (`pip install trendsagi`). The local MCP server (`trendsagi mcp`) uses the
-same saved login and serves this skill and its references over stdio.
+a shell command, say so and point the person to the app. Do not pretend to
+have connected to TrendsAGI.
 
 ### Hosted MCP read tools and approval-queue writes
 
@@ -169,9 +138,8 @@ requests from API-key connections apply immediately and return `status:
 completed` (or `failed`) with the result; approval stays the default. Newly
 issued hosted connector keys are scoped to read-only REST plus
 `actions:request`; they cannot approve actions directly or make direct REST
-writes. Existing API keys, CLI keys and hand-made keys keep their existing full
-authority, so this skill's REST and CLI paths can still perform direct writes
-when the owner asks. When a hosted tool is plan-gated it returns a
+writes. Existing API keys keep their existing full authority, so this skill's
+REST paths can still perform direct writes when the owner asks. When a hosted tool is plan-gated it returns a
 `plan_preview` with a tagged `upgrade_url` and `next_steps` instead of a dead
 end; tell the person once and let them choose a plan or connect the integration
 in the app. Key read results also include `next_steps` suggesting one useful
@@ -233,7 +201,7 @@ Supported `mode` values: `replay`, `brief`, `commerce`, `outcomes` (optional `q`
    `request_ad_auto_apply` and waits for the owner's approval at the returned
    `approval_url` by default. Only when the owner enables Headless agent
    actions do supported `request_*` actions from API-key connections apply
-   immediately. Do not try to work around this with the CLI.
+   immediately. Do not try to work around this.
 3. **Respect plan limits.** A plan-gated endpoint returns `403` with a plan
    error, or a `plan_preview` body on the hosted MCP server. Tell the person
    once which plan includes it. Do not retry it in a loop.
@@ -248,8 +216,7 @@ Supported `mode` values: `replay`, `brief`, `commerce`, `outcomes` (optional `q`
    sentiment and confidence exactly as returned. A missing measurement is
    missing, not zero. A recommendation's confidence describes evidence
    completeness, not the probability that an action will succeed.
-7. **Do not print the API key back.** Use it in a header or the CLI's saved
-   config only.
+7. **Do not print the API key back.** Use it in a request header only.
 
 ## Pick the right workflow
 
@@ -614,17 +581,20 @@ status and prepare everything after the connection exists.
 | GET | `/api/integrations/webhooks/{id}/executions` | Delivery history. |
 | DELETE | `/api/integrations/webhooks/{id}` | Delete. Confirm first. |
 
-Webhook creation needs the plan feature `webhook_reactor`. A webhook body has
-`url`, `trigger_type`, `delivery_mode`, `threshold_value`, `keywords` and
-`cooldown_seconds`; use the existing CLI command for the exact shape:
+Webhook creation needs the plan feature `webhook_reactor`. Send
+`POST /api/integrations/webhooks` with a JSON body containing `url`,
+`trigger_type` (`trend_velocity`), `delivery_mode` (`threshold`),
+`threshold_value`, `keywords` and `cooldown_seconds`, for example:
 
-```bash
-npx trendsagi webhooks create \
-  --url https://example.com/hooks/trends \
-  --trigger trend_velocity \
-  --mode threshold \
-  --threshold 25000 \
-  --keywords "oat milk,specialty coffee"
+```json
+{
+  "url": "https://example.com/hooks/trends",
+  "trigger_type": "trend_velocity",
+  "delivery_mode": "threshold",
+  "threshold_value": 25000,
+  "keywords": ["oat milk", "specialty coffee"],
+  "cooldown_seconds": 3600
+}
 ```
 
 ### Organization, team and clients
@@ -668,44 +638,6 @@ curl -s -X POST https://api.trendsagi.com/api/agent/sql \
 
 Only one `SELECT` (or `WITH ... SELECT`) is allowed. Use the table names from
 the schema response. Do not attempt DDL, DML, or multiple statements.
-
-## CLI equivalents
-
-The CLI is a thin wrapper over the same API. Prefer it when the person is in a
-terminal; it handles JSON, tables and confirmation prompts.
-
-```bash
-npx trendsagi trends list --region US --category Technology --sort velocity --has-volume --limit 5
-npx trendsagi trends get 123
-npx trendsagi trends analytics 123 --period 7d
-npx trendsagi trends categories
-npx trendsagi insights generate 123 --wait
-npx trendsagi insights search --theme "quiet luxury"
-npx trendsagi recommendations list --status new
-npx trendsagi recommendations action 42 actioned
-npx trendsagi crisis list --status open
-npx trendsagi watchlist list
-npx trendsagi watchlist add "oat milk" --threshold 50000 --email
-npx trendsagi watchlist remove 17
-npx trendsagi webhooks list
-npx trendsagi webhooks test 3
-npx trendsagi integrations status slack
-npx trendsagi integrations slack-settings --send-new-trend-alerts false
-npx trendsagi ads providers
-npx trendsagi ads resources meta_ads
-npx trendsagi ads preview meta_ads --trend 123 --level campaign --campaign 456
-npx trendsagi actions list --status pending
-npx trendsagi actions create --type watchlist.add --params '{"keyword":"oat milk"}'
-npx trendsagi reports sources
-npx trendsagi clients list
-npx trendsagi api /api/user/agent-settings
-npx trendsagi api /api/user/profile
-npx trendsagi api /api/trends -q limit=5 -q sort_by=velocity
-npx trendsagi api /api/user/interests -X POST -d '{"keyword":"oat milk","alert_condition_type":"volume_threshold","volume_threshold_value":50000}'
-```
-
-Generic API calls use:
-`trendsagi api <path> [-X METHOD] [-q KEY=VALUE] [-f KEY=VALUE] [-d JSON]`.
 
 ## Answer contract
 
@@ -762,9 +694,8 @@ claim, and do not add a metric the tools did not return. When reporting back:
   Keys), supported requests from API-key connections apply immediately and
   return `completed` or `failed` with the result. Newly issued hosted connector
   keys are scoped to reads plus `actions:request`; they cannot approve actions
-  directly or make direct REST writes. Existing API keys, CLI keys and
-  hand-made keys keep their existing authority. `add_to_watchlist` and
-  `update_recommendation` in the local SDK still require `--allow-writes`.
+  directly or make direct REST writes. Existing API keys keep their existing
+  authority.
 - **Empty is not proof.** If a search returns nothing, say what you searched
   for. Try a broader phrase, a longer period or another category before
   concluding there is no signal.
@@ -773,7 +704,7 @@ claim, and do not add a metric the tools did not return. When reporting back:
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
-| 401 | Missing, invalid, revoked or expired key. | Ask the owner for a current key or run `npx trendsagi login`. Do not retry. |
+| 401 | Missing, invalid, revoked or expired key. | Ask the owner for a current key from the setup wizard. Do not retry. |
 | 403 | Plan gate, role gate, or a human-only action. | Read `detail`/`code`. For ad apply or targeting approval, send the person to the app. |
 | 404 | The record does not exist or belongs to another account. | Re-list and use the returned id. Do not guess. |
 | 409 | State conflict (already running, no key slot, evidence insufficient). | Read the body; ask the person before retrying. |
