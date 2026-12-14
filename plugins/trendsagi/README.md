@@ -15,9 +15,12 @@ decisions — for the signed-in owner to approve in TrendsAGI.
 | Skill | `skills/trendsagi/SKILL.md` | Paid-media workflows, response style and reporting rules for the tools |
 | Manifests | `.claude-plugin/`, `.grok-plugin/`, `.cursor-plugin/`, `.cortex-plugin/` | Claude, Grok Build / Grok Bot, Cursor, Snowflake Cortex Code |
 
-No code runs on your machine. The plugin only points your assistant at the
-hosted server and adds a skill that explains when to use each tool. The OpenAI
-plugin lives under `openai/trendsagi/` in the same repository.
+The plugin contains the hosted server declaration, plugin manifests and one
+skill. It ships no hooks, scripts, commands or executables. The skill covers the
+hosted MCP tools and also includes optional REST API and CLI reference
+instructions; an assistant may run those CLI examples in the user's terminal
+only when the user asks for that path. The OpenAI plugin lives under
+`openai/trendsagi/` in the same repository.
 
 The hosted server also publishes the same paid-media workflow as an Agent Skill
 over MCP (SEP-2640) at `skill://trendsagi/SKILL.md`. An assistant that supports
@@ -67,7 +70,10 @@ on without a plugin update once that happens.
   notification preferences, onboarding, reports, ad selection, sync, live
   targeting apply, proposal approve/revert/dismiss, auto-apply, targeting
   keywords, paid-media targets and alert acknowledgements. The signed-in owner
-  approves or rejects each request in TrendsAGI; API keys cannot approve them.
+  approves or rejects each pending request in TrendsAGI; API keys have no
+  approve endpoint. When the owner enables Headless agent actions below,
+  supported requests from API-key connections apply automatically as the owner
+  without a separate approval step.
 - **Optional headless mode:** the account owner can explicitly enable **Headless
   agent actions** in Agent actions or Profile > API Keys. Newly created requests
   from API-key connections then apply immediately and return `status:
@@ -111,22 +117,28 @@ plan's API keys.
 
 ## Data, network and credentials
 
-- **Network:** the assistant calls `https://api.trendsagi.com` only. The plugin
-  sends nothing anywhere else and runs no local code.
-- **Credentials:** none are stored in this plugin. On first use you sign in to
+- **Network:** hosted tool calls go to `https://api.trendsagi.com` only. The
+  optional REST examples in the skill also call only
+  `https://api.trendsagi.com`. The plugin declares no other destination.
+- **Credentials:** the plugin stores no credentials. On first use you sign in to
   TrendsAGI and approve the assistant on a consent page that names it and shows
   where access is sent. TrendsAGI then issues that connection its own API key,
   listed as "AI connector: <assistant>" under Profile > API Keys; delete it to
-  disconnect.
+  disconnect. The optional REST/CLI examples in the skill may use a TrendsAGI
+  API key from `TRENDSAGI_API_KEY` or the CLI's saved login at
+  `~/.config/trendsagi/config.json` when the user chooses that path; it is sent
+  only to `https://api.trendsagi.com`. Never print it.
 - **What TrendsAGI receives:** only the tool requests the assistant sends, such
   as a category, a search phrase or a trend id, never your conversation. Those
   requests are logged like any other API call.
-- **Scope:** connector keys are scoped to read-only REST surfaces plus
-  `actions:request`. Direct reads cannot change your account. Write-like tools
-  prepare pending requests that you review and approve under Agent actions; an
-  API key cannot approve them. If you explicitly enable Headless agent actions,
-  supported new requests from API-key connections apply immediately on your
-  behalf without changing campaign budgets, bids or spend.
+- **Writes and approvals:** direct read tools are read-only and cannot change
+  your account. By default, write-like tools named `request_*` create one
+  pending request with an exact preview that the signed-in owner approves or
+  rejects in TrendsAGI under Agent actions; API keys have no approve endpoint.
+  If the owner explicitly enables **Headless agent actions**, supported new
+  requests from API-key connections apply immediately as the owner without
+  further approval, while existing pending and browser-created requests still
+  require approval. Campaign budgets, bids and campaign status never change.
 
 ## Privacy
 

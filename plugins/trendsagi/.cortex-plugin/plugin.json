@@ -1,7 +1,7 @@
 {
   "name": "trendsagi",
   "displayName": "TrendsAGI",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Live trend intelligence for paid media and growth teams in Snowflake Cortex Code: trending topics, trend trajectories, audience insights, recommendations, watchlists, reporting and owner-approved action requests from the hosted TrendsAGI MCP server.",
   "author": {
     "name": "TrendsAGI",
