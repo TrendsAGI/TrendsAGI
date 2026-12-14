@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TrendsAGI API",
-    "version": "0.26.1",
+    "version": "0.26.2",
     "description": "REST API for measured trending-topic volume, velocity and growth, AI-generated trend insights, recommendations, alerts, paid-media reporting, integrations and owner-approved agent actions (with optional owner-enabled headless auto-apply). A free Developer plan includes 100 API calls per day; paid plans raise the limits. Documentation: https://trendsagi.com/api-docs",
     "termsOfService": "https://trendsagi.com/terms",
     "contact": {

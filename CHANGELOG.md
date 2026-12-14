@@ -13,6 +13,13 @@ All notable changes to the official TrendsAGI Python client are documented here.
     Python/npm CLI `meta-trends` command.
   - Products, Search Volume and Product Deep Dives are unchanged.
 
+## [0.26.2] - 2026-12-14
+
+### Changed
+
+- Removed the optional skill-persistence instructions from the canonical skill so a plugin skill never asks an agent to write startup or configuration files outside the session. The public URL, hosted MCP skill, SDK and plugin copies remain byte-identical, including references.
+- MCP server `1.14.2`; Claude plugin suite `1.5.2`; OpenAI plugin `1.4.3`; SDK/CLI `0.26.2`.
+
 ## [0.26.1] - 2026-12-14
 
 ### Changed

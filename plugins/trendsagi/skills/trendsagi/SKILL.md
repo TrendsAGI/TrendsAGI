@@ -156,29 +156,6 @@ The npm and Python packages install the same commands and share the saved
 login (`pip install trendsagi`). The local MCP server (`trendsagi mcp`) uses the
 same saved login and serves this skill and its references over stdio.
 
-### Make the skill persistent (optional)
-
-If the host supports Agent Skills and can write to its skills directory, save
-this file there so future sessions load it automatically. Ask before writing
-outside the workspace and do not claim persistence if the write failed.
-
-```bash
-mkdir -p <skills-dir>/trendsagi
-curl -fsSL https://trendsagi.com/SKILL.md -o <skills-dir>/trendsagi/SKILL.md
-```
-
-Known locations:
-
-| Host | Skills directory |
-| --- | --- |
-| Claude Code | `~/.claude/skills/trendsagi/SKILL.md` |
-| OpenCode | `~/.config/opencode/skill/trendsagi/SKILL.md` |
-| OpenClaw | `<workspace>/skills/trendsagi/SKILL.md` |
-
-For a host not listed here, keep this file open in the conversation or ask the
-person where its skills live. The REST and CLI paths above work without
-persistence.
-
 ### Hosted MCP read tools and approval-queue writes
 
 `https://api.trendsagi.com/mcp` exposes read tools for trends, insights, paid

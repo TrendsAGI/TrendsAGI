@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "trendsagi",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Read live trend intelligence from your TrendsAGI account and prepare owner-approved action requests - trends, trajectories, AI insights, recommendations, watchlists, reporting, paid-media reads and approval-gated ad-targeting or alert changes.",
   "author": {
     "name": "TrendsAGI",
