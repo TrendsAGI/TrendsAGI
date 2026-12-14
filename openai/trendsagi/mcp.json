@@ -12,7 +12,11 @@
               "mode": "dcr"
             },
             "registrationUrl": "https://api.trendsagi.com/oauth/register",
-            "baseScopes": ["trends:read"]
+            "baseScopes": [
+              "trends:read"
+            ],
+            "authorizationUrl": "https://api.trendsagi.com/oauth/authorize",
+            "tokenUrl": "https://api.trendsagi.com/oauth/token"
           }
         }
       }
