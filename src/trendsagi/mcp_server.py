@@ -33,7 +33,7 @@ from .skill_catalog import SKILLS_EXTENSION, catalog
 
 SERVER_NAME = "trendsagi"
 
-#: The hosted Streamable HTTP endpoint (OAuth 2.1 sign-in, read-only tools).
+#: The hosted Streamable HTTP endpoint (OAuth 2.1 sign-in; reads plus owner-approved action requests).
 HOSTED_MCP_URL = "https://api.trendsagi.com/mcp"
 
 #: Sent to clients on initialize; matches the hosted server's instructions.
@@ -53,13 +53,15 @@ SERVER_INSTRUCTIONS = (
     "with one read-only PostgreSQL SELECT.\n\n"
     "When asking open-ended or cross-domain questions (trending topics filtered by country or category, "
     "brand momentum, or how to configure integrations), call ask_workspace; call list_integrations to "
-    "inspect connected ad platforms, Slack, Shopify, and Meta CAPI.\n\n"
+    "inspect connected ad platforms, Slack, and Meta CAPI. Paid-media overview, campaigns, guardrails, alerts, fatigue, retros, trend spend, creative matrix, report sources, saved reports and client workspaces are available through read tools.\n\n"
     "When no tool fits what the user wants, call find_capability with a short description of the "
     "task to learn whether TrendsAGI supports it and where in the app it is done.\n\n"
     "Security: read-only mode is the default. Passing --allow-writes adds setup tools (webhooks, "
     "integration OAuth connect URLs, Slack channels, Meta CAPI, targeting keywords, watchlist rules, "
-    "notification settings, paid-media guardrails). API keys cannot create new API keys, invite users, "
-    "enable unattended auto-apply, or approve targeting proposals (approvals remain human-only in the app).\n\n"
+    "notification settings, paid-media guardrails) and create_agent_action. The hosted connector's "
+    "write-like tools only create pending action requests that the signed-in owner approves at "
+    "https://app.trendsagi.com/agent-actions; approval, live ad apply and targeting proposals remain "
+    "human-only in the app. API keys cannot create new API keys or invite users.\n\n"
     "Report numbers as measurements. A recommendation's confidence score measures how complete its "
     "evidence is, not the probability that the action will work, and TrendsAGI does not measure "
     "conversion lift - never present one as a TrendsAGI figure.\n\n"

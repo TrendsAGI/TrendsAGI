@@ -451,45 +451,6 @@ class TopicInterest(OrmBaseModel):
     created_at: datetime
     status: Optional[str] = None
 
-# --- Export Models ---
-
-class ExportConfig(OrmBaseModel):
-    id: int
-    user_id: int
-    destination: str  # 'aws', 'gcp', 'email'
-    config: Dict[str, Any]
-    schedule: str # 'daily', 'weekly'
-    schedule_time: str
-    is_active: bool
-    selected_fields: List[str]
-    created_at: datetime
-    updated_at: datetime
-
-class ExportHistory(OrmBaseModel):
-    id: int
-    config_id: Optional[int] = None
-    status: str
-    file_url: Optional[str] = None
-    row_count: Optional[int] = None
-    error_message: Optional[str] = None
-    created_at: Optional[datetime] = None
-    completed_at: Optional[datetime] = None
-
-class ExportHistoryListResponse(OrmBaseModel):
-    history: List[ExportHistory]
-    meta: Optional[PaginationMeta] = None
-
-class ExportRunResponse(OrmBaseModel):
-    success: bool
-    message: Optional[str] = None
-    execution_log_id: Optional[int] = None
-    # Compatibility with old model
-    status: Optional[str] = None 
-    
-    def model_post_init(self, __context: Any) -> None:
-        if self.success and not self.status:
-            self.status = "success"
-
 class DashboardStats(OrmBaseModel):
     active_trends: int
     alerts_today: int
@@ -691,6 +652,7 @@ class SlackStatus(OrmBaseModel):
     channel: Optional[str] = None
     channel_id: Optional[str] = None
     configuration_url: Optional[str] = None
+    send_new_trend_alerts: Optional[bool] = None
     new_trend_alerts: Optional[bool] = None
 
 

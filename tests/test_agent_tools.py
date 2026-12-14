@@ -301,7 +301,6 @@ def test_ask_workspace_and_list_integrations_read_only_and_sanitized():
         {"ad_platforms": True, "slack": True},
         {"providers": [{"platform": "meta_ads", "display_name": "Meta Ads", "configured": True, "is_connected": True, "selection": {"account_id": "act_secret"}}]},
         {"connected": True, "channel_name": "#alerts", "access_token": "xoxb-secret"},
-        {"connected": False},
         {"connected": True, "pixel_id": "px_123", "access_token": "EAAG-secret"},
     ])
     integ = ro_tools.call("list_integrations", {})
@@ -382,8 +381,8 @@ def test_agentic_write_tools_and_excluded_sensitive_actions():
     assert res["result"]["auth_url"] == "https://oauth.example.com/reddit"
     assert client._request.call_args.args == ("GET", "/api/integrations/ads/reddit_ads/auth")
 
-    # Shopify requires a store domain
-    err = wr_tools.call("get_integration_connect_url", {"provider": "shopify"})
+    # Unknown or removed providers are refused locally instead of calling a dead route.
+    err = wr_tools.call("get_integration_connect_url", {"provider": "legacy_connector"})
     assert "error" in err
 
     client._request = MagicMock(return_value={"success": True})
@@ -405,6 +404,40 @@ def test_agentic_write_tools_and_excluded_sensitive_actions():
     wr_tools.call("set_paid_media_targets", {"platform": "google_ads", "account_id": "123", "target_cpa": 24.5})
     assert client._request.call_args.args == ("PUT", "/api/paid-media/targets")
     assert client._request.call_args.kwargs["json"] == {"platform": "google_ads", "account_id": "123", "target_cpa": 24.5}
+
+
+def test_paid_media_reporting_clients_and_action_queue_tools():
+    client, tools = _tools()
+    expected = {
+        "get_paid_media_overview", "list_paid_media_campaigns", "get_paid_media_campaign",
+        "get_paid_media_guardrails", "get_paid_media_fatigue", "list_paid_media_retros",
+        "get_paid_media_retro", "list_trend_spend", "get_paid_media_targets",
+        "get_creative_matrix", "get_next_creative_test", "list_report_sources",
+        "list_saved_reports", "get_saved_report", "list_clients",
+        "list_agent_actions", "get_agent_action",
+    }
+    assert expected <= set(tools.names)
+
+    client._request = MagicMock(return_value={"campaigns": []})
+    tools.call("list_paid_media_campaigns", {"from_date": "2026-11-01", "to_date": "2026-11-30", "platform": "meta_ads", "client_id": "7"})
+    assert client._request.call_args.args == ("GET", "/api/paid-media/campaigns")
+    assert client._request.call_args.kwargs["params"] == {"client_id": "7", "from": "2026-11-01", "to": "2026-11-30", "platform": "meta_ads"}
+
+    client._request = MagicMock(return_value={"actions": []})
+    tools.call("list_agent_actions", {"status": "pending", "limit": 5})
+    assert client._request.call_args.args == ("GET", "/api/agent/actions")
+    assert client._request.call_args.kwargs["params"] == {"limit": 5, "status": "pending"}
+
+    client._request = MagicMock(return_value={"action": {"id": 3}})
+    tools.call("get_agent_action", {"action_id": 3})
+    assert client._request.call_args.args == ("GET", "/api/agent/actions/3")
+
+    writable_client, writable = _tools(allow_writes=True)
+    writable_client._request = MagicMock(return_value={"id": 11, "status": "pending", "approval_url": "https://app.trendsagi.com/agent-actions/11"})
+    created = writable.call("create_agent_action", {"action_type": "watchlist.add", "params": {"keyword": "oat milk"}})
+    assert created["result"]["status"] == "pending"
+    assert writable_client._request.call_args.args == ("POST", "/api/agent/actions")
+    assert writable_client._request.call_args.kwargs["json"] == {"action_type": "watchlist.add", "params": {"keyword": "oat milk"}}
 
 
 def test_free_decision_tools_omit_credentials():

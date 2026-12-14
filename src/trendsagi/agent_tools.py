@@ -122,7 +122,6 @@ def _integrations_summary(c: TrendsAGIClient) -> Dict[str, Any]:
                 return {
                     "connected": bool(raw.get("connected") or raw.get("is_connected") or raw.get("is_active")),
                     **({"channel_name": channel} if channel else {}),
-                    **({"shop_domain": raw["shop_domain"]} if raw.get("shop_domain") else {}),
                     **({"pixel_id": raw["pixel_id"]} if raw.get("pixel_id") else {}),
                 }
         except (exceptions.TrendsAGIError, ValueError, TypeError):
@@ -133,20 +132,17 @@ def _integrations_summary(c: TrendsAGIClient) -> Dict[str, Any]:
         "availability": availability,
         "ad_platforms": ad_platforms,
         "slack": _safe_status(lambda: c.request("GET", "/api/integrations/slack/status")),
-        "shopify": _safe_status(c.get_shopify_status),
         "meta_capi": _safe_status(c.get_meta_capi_status),
-        "supported_categories": [*_AD_PLATFORMS, "slack", "shopify", "meta_capi", "webhooks", "mcp", "cli"],
+        "supported_categories": [*_AD_PLATFORMS, "slack", "meta_capi", "webhooks", "mcp", "cli"],
         "setup_url": "https://app.trendsagi.com/integrations",
     }
 
 
-def _get_integration_connect_url(c: TrendsAGIClient, provider: str, shop: Optional[str] = None, client_id: Optional[str] = None) -> Any:
+def _get_integration_connect_url(c: TrendsAGIClient, provider: str, client_id: Optional[str] = None) -> Any:
     if provider == "slack":
         return c.get_slack_auth_url()
-    if provider == "shopify":
-        if not shop or not shop.strip():
-            raise ValueError("shop domain (for example 'my-store.myshopify.com') is required for shopify")
-        return c.get_shopify_auth_url(shop.strip())
+    if provider not in _AD_PLATFORMS:
+        raise ValueError(f"unsupported provider {provider!r}; use an ad platform or slack")
     return c.get_ad_platform_auth_url(provider, client_id=client_id)
 
 
@@ -451,7 +447,7 @@ class TrendsAGITools:
                 description=(
                     "Check whether TrendsAGI can do a task and how: returns the tools that cover it, "
                     "or the page in the TrendsAGI app where the user does it. Use when no other tool "
-                    "fits the user's request, for example setting up an alert, exporting data or "
+                    "fits the user's request, for example setting up an alert, running a report or "
                     "connecting an ad account. Describe the task in a few words; do not include "
                     "personal details."
                 ),
@@ -653,7 +649,7 @@ class TrendsAGITools:
                     "geo": {"type": "string", "description": "Optional two-letter market code, e.g. 'US' or 'GB'."},
                     "category": {"type": "string", "description": "Optional category name."},
                     "product_type": {"type": "string", "enum": ["physical", "software"]},
-                    "marketplace": {"type": "string", "description": "Optional marketplace (e.g. 'amazon', 'shopify', 'tiktok_shop')."},
+                    "marketplace": {"type": "string", "description": "Optional marketplace (e.g. 'amazon', 'tiktok_shop', 'direct')."},
                     "source": {"type": "string", "enum": ["tiktok", "dossier", "launch", "multi"]},
                     "lifecycle": {"type": "string", "enum": ["breakout", "sustained", "viral_spike", "emerging", "fading"]},
                     "sort": {"type": "string", "enum": ["score", "views", "velocity", "mentions", "search_volume", "newest"], "default": "score"},
@@ -814,7 +810,7 @@ class TrendsAGITools:
                 name="list_integrations",
                 title="List integrations",
                 description=(
-                    "List available and connected integrations across ad platforms, Slack, Shopify, "
+                    "List available and connected integrations across ad platforms, Slack, "
                     "Meta CAPI, and plan eligibility without exposing credentials or account IDs."
                 ),
                 parameters=_schema({}),
@@ -852,29 +848,198 @@ class TrendsAGITools:
             AgentTool(
                 name="list_paid_media_alerts",
                 title="List paid media alerts",
-                description="List paid media CPA, ROAS, and guardrail alerts.",
+                description="List paid media spend-radar and anomaly alerts (spend spike/collapse, delivery stopped, conversion drought, CPA breakout, creative fatigue).",
                 parameters=_schema({
                     "status": {"type": "string", "enum": ["active", "acknowledged", "resolved"]},
+                    "severity": {"type": "string"},
+                    "platform": {"type": "string"},
+                    "client_id": {"type": "string"},
                     "limit": _limit(default=10),
                 }),
-                handler=lambda status=None, limit=10: c.get_paid_media_alerts(status=status, limit=limit),
+                handler=lambda status=None, limit=10, severity=None, platform=None, client_id=None: c.get_paid_media_alerts(
+                    status=status, limit=limit, severity=severity, platform=platform, client_id=client_id
+                ),
                 untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_paid_media_overview",
+                title="Get paid media overview",
+                description="Read connected ad accounts, spend, results, findings and sync state across ad platforms.",
+                parameters=_schema({
+                    "window_days": {"type": "integer", "minimum": 1, "maximum": 365},
+                    "client_id": {"type": "string"},
+                }),
+                handler=lambda window_days=None, client_id=None: c.get_paid_media_overview(window_days=window_days, client_id=client_id),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="list_paid_media_campaigns",
+                title="List paid media campaigns",
+                description="List campaigns with spend, impressions, clicks, CTR, CPC, CPM, conversions, CPA and ROAS. Missing metrics are null, never zero; never sum currencies.",
+                parameters=_schema({
+                    "from_date": {"type": "string", "description": "Start date YYYY-MM-DD."},
+                    "to_date": {"type": "string", "description": "End date YYYY-MM-DD (never after the last complete day)."},
+                    "platform": {"type": "string"},
+                    "client_id": {"type": "string"},
+                }),
+                handler=lambda from_date=None, to_date=None, platform=None, client_id=None: c.get_paid_media_campaigns(
+                    from_date=from_date, to_date=to_date, platform=platform, client_id=client_id
+                ),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_paid_media_campaign",
+                title="Get paid media campaign detail",
+                description="Read one campaign's daily series, ad groups and ads with delivery, conversions, CPA, ROAS and creative fields.",
+                parameters=_schema({
+                    "platform": {"type": "string", "enum": _AD_PLATFORMS},
+                    "campaign_id": {"type": "string"},
+                    "account_id": {"type": "string"},
+                    "from_date": {"type": "string"},
+                    "to_date": {"type": "string"},
+                    "client_id": {"type": "string"},
+                }, ["platform", "campaign_id"]),
+                handler=lambda platform, campaign_id, account_id=None, from_date=None, to_date=None, client_id=None: c.get_paid_media_campaign(
+                    platform=platform, campaign_id=campaign_id, account_id=account_id, from_date=from_date, to_date=to_date, client_id=client_id
+                ),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_paid_media_guardrails",
+                title="Read profit guardrails",
+                description="Evaluate profit guardrails (cut, watch, scale, hold, insufficient evidence). CPA/ROAS intervals are bounds, never guaranteed point values.",
+                parameters=_schema({
+                    "window_days": {"type": "integer", "minimum": 1, "maximum": 365},
+                    "level": {"type": "string", "enum": ["ad", "ad_group", "campaign"]},
+                    "platform": {"type": "string"},
+                    "client_id": {"type": "string"},
+                }),
+                handler=lambda window_days=None, level=None, platform=None, client_id=None: c.get_paid_media_guardrails(
+                    window_days=window_days, level=level, platform=platform, client_id=client_id
+                ),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_paid_media_fatigue",
+                title="Read creative fatigue",
+                description="Read creative fatigue scores per campaign or ad. An unknown creative age is reported as not scored, never assumed fresh.",
+                parameters=_schema({
+                    "level": {"type": "string", "enum": ["campaign", "ad"]},
+                    "window_days": {"type": "integer", "minimum": 1, "maximum": 365},
+                    "client_id": {"type": "string"},
+                }),
+                handler=lambda level=None, window_days=None, client_id=None: c.get_paid_media_fatigue(level=level, window_days=window_days, client_id=client_id),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="list_paid_media_retros",
+                title="List weekly paid media retros",
+                description="List completed weekly paid-media retros.",
+                parameters=_schema({"weeks": {"type": "integer", "minimum": 1, "maximum": 52}}),
+                handler=lambda weeks=12: c.get_paid_media_retros(weeks=weeks),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_paid_media_retro",
+                title="Get weekly paid media retro",
+                description="Read one weekly paid-media retro by week_start (YYYY-MM-DD).",
+                parameters=_schema({"week_start": {"type": "string"}}, ["week_start"]),
+                handler=lambda week_start: c.get_paid_media_retro(week_start),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="list_trend_spend",
+                title="Read trend-versus-spend matching",
+                description="Read which trends appeared alongside campaign spend.",
+                parameters=_schema({
+                    "trend_id": {"type": "integer", "minimum": 1},
+                    "platform": {"type": "string"},
+                    "client_id": {"type": "string"},
+                }),
+                handler=lambda trend_id=None, platform=None, client_id=None: c.get_trend_spend(trend_id=trend_id, platform=platform, client_id=client_id),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_paid_media_targets",
+                title="List paid media guardrail targets",
+                description="List saved CPA/ROAS and unit-economics guardrail targets.",
+                parameters=_schema({}),
+                handler=lambda: c.get_paid_media_targets(),
+            ),
+            AgentTool(
+                name="get_creative_matrix",
+                title="Read creative matrix",
+                description="Read tested creative angles, formats and outcomes for connected campaigns.",
+                parameters=_schema({}),
+                handler=lambda: c.get_creative_matrix(),
+                untrusted_output=True,
+            ),
+            AgentTool(
+                name="get_next_creative_test",
+                title="Read next creative test",
+                description="Read the next recommended creative test from the creative matrix.",
+                parameters=_schema({}),
+                handler=lambda: c.get_next_creative_test(),
+            ),
+            AgentTool(
+                name="list_report_sources",
+                title="List report sources",
+                description="List connected ad platforms, followed topics/categories and report readiness.",
+                parameters=_schema({}),
+                handler=lambda: c.get_report_sources(),
+            ),
+            AgentTool(
+                name="list_saved_reports",
+                title="List saved reports",
+                description="List saved custom and marketing reports.",
+                parameters=_schema({}),
+                handler=lambda: c.get_saved_reports(),
+            ),
+            AgentTool(
+                name="get_saved_report",
+                title="Get a saved report",
+                description="Read one saved report definition and its last result.",
+                parameters=_schema({"report_id": {"type": "integer", "minimum": 1}}, ["report_id"]),
+                handler=lambda report_id: c.get_saved_report(int(report_id)),
+            ),
+            AgentTool(
+                name="list_clients",
+                title="List client workspaces",
+                description="List agency client workspaces with pending proposal counts and connected platforms; pass a returned client_id to client-scoped tools.",
+                parameters=_schema({}),
+                handler=lambda: c.list_clients(),
+            ),
+            AgentTool(
+                name="list_agent_actions",
+                title="List agent action requests",
+                description="List the account's approval-queue requests, optionally filtered by status.",
+                parameters=_schema({
+                    "status": {"type": "string", "enum": ["pending", "executing", "completed", "failed", "rejected", "canceled", "expired", "all"]},
+                    "limit": _limit(default=20, maximum=50),
+                }),
+                handler=lambda status=None, limit=20: c.get_agent_actions(status=status, limit=limit),
+            ),
+            AgentTool(
+                name="get_agent_action",
+                title="Get an agent action request",
+                description="Read the status, preview and result of one agent action request. Poll after the owner approves it in the app.",
+                parameters=_schema({"action_id": {"type": "integer", "minimum": 1}}, ["action_id"]),
+                handler=lambda action_id: c.get_agent_action(int(action_id)),
             ),
             # -- Opt-in write tools (require allow_writes=True) ----------
             AgentTool(
                 name="get_integration_connect_url",
                 title="Get integration connect URL",
                 description=(
-                    "Generate a browser OAuth authorization URL to connect an ad platform, Slack, or Shopify store. "
+                    "Generate a browser OAuth authorization URL to connect an ad platform or Slack. "
                     "Requires the user to open the returned URL to authorize access."
                 ),
                 parameters=_schema({
-                    "provider": {"type": "string", "enum": [*_AD_PLATFORMS, "slack", "shopify"]},
-                    "shop": {"type": "string", "description": "Shopify store domain (e.g. 'brand.myshopify.com') when provider='shopify'."},
+                    "provider": {"type": "string", "enum": [*_AD_PLATFORMS, "slack"]},
                     "client_id": {"type": "string"},
                 }, ["provider"]),
-                handler=lambda provider, shop=None, client_id=None: _get_integration_connect_url(
-                    c, provider=provider, shop=shop, client_id=client_id
+                handler=lambda provider, client_id=None: _get_integration_connect_url(
+                    c, provider=provider, client_id=client_id
                 ),
                 writes=True,
             ),
@@ -1073,6 +1238,26 @@ class TrendsAGITools:
                 description="Acknowledge an active paid media guardrail alert by ID.",
                 parameters=_schema({"alert_id": {"type": "integer", "minimum": 1}}, ["alert_id"]),
                 handler=lambda alert_id: c.acknowledge_paid_media_alert(int(alert_id)),
+                writes=True,
+            ),
+            AgentTool(
+                name="create_agent_action",
+                title="Request an account action for owner approval",
+                description=(
+                    "Create a pending action request in the approval queue. Nothing changes until the signed-in "
+                    "owner approves the returned approval_url in TrendsAGI. Supported types include watchlist.add, "
+                    "watchlist.remove, report.run, ad.apply_targeting, ad.selection.update, ad.auto_apply and "
+                    "ad.proposal.decision."
+                ),
+                parameters=_schema({
+                    "action_type": {"type": "string"},
+                    "params": {"type": "object", "additionalProperties": True},
+                    "idempotency_key": {"type": "string"},
+                    "client_id": {"type": "string"},
+                }, ["action_type", "params"]),
+                handler=lambda action_type, params, idempotency_key=None, client_id=None: c.create_agent_action(
+                    action_type, params=params, idempotency_key=idempotency_key, client_id=client_id
+                ),
                 writes=True,
             ),
         ]

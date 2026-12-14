@@ -4,6 +4,7 @@ All notable changes to the official TrendsAGI Python client are documented here.
 
 ## [Unreleased]
 
+
 ### Removed
 
 - **Meta Trends retired from the SDK, CLI, OpenAPI and MCP tools.**
@@ -11,6 +12,35 @@ All notable changes to the official TrendsAGI Python client are documented here.
     `TrendsAGIClient`, `TrendsAGITools`, `openapi.json`, bundled skills, and the
     Python/npm CLI `meta-trends` command.
   - Products, Search Volume and Product Deep Dives are unchanged.
+
+## [0.26.0] - 2026-12-14
+
+### Added
+
+- **Agent approval queue and workspace reads in the SDK, CLI and local MCP tools.**
+  - New `TrendsAGIClient` methods: `get_agent_actions`, `get_agent_action`,
+    `create_agent_action`, `cancel_agent_action`; paid media reads
+    (`get_paid_media_overview`, `get_paid_media_campaigns`,
+    `get_paid_media_campaign`, `get_paid_media_guardrails`,
+    `get_paid_media_fatigue`, `get_paid_media_retros`, `get_paid_media_retro`,
+    `get_trend_spend`, `get_creative_matrix`, `get_next_creative_test`,
+    `get_paid_media_targets`); reporting reads (`get_report_sources`,
+    `get_saved_reports`, `get_saved_report`); and `list_clients`.
+  - New CLI commands in both Python and npm packages: `actions list|get|create|cancel`,
+    `reports sources|saved|get|marketing`, `paid-media overview|campaigns|campaign|guardrails|targets|set-targets|alerts|acknowledge|fatigue|retros|retro|trend-spend|creative-matrix|next-creative-test`,
+    `clients list`, and `integrations slack-settings`.
+  - `TrendsAGITools` adds paid-media, reporting, client and action-queue read tools, plus opt-in `create_agent_action`; `list_paid_media_alerts` accepts severity, platform and client_id.
+  - `update_slack_settings` now sends `send_new_trend_alerts` and still accepts the older `notifications_enabled` keyword; `SlackStatus` exposes `send_new_trend_alerts`.
+
+### Removed
+
+- **Shopify integration** from the SDK client, local tools, CLI commands, OpenAPI and bundled skills. The hosted `/api/integrations/shopify/*` routes are gone.
+- **Cloud export commands and SDK models** (`get_export_settings`, `save_export_settings`, `delete_export_setting`, `run_export_now`, `get_export_history`, `ExportConfig`, `ExportHistory`, `ExportRunResponse`, and the CLI `exports` group). Ad-reporting CSV export remains available.
+
+### Changed
+
+- Bundled skills, README and OpenAPI now describe the hosted approval queue: `request_*` tools create a pending action with an `approval_url`, and the signed-in owner approves or rejects it at `https://app.trendsagi.com/agent-actions`. New hosted connector keys are scoped to reads plus `actions:request`; existing API keys and CLI logins keep their existing authority.
+- MCP registry metadata (`server.json`) bumped to `1.13.0`; Python SDK (`pyproject.toml`) and npm CLI (`npm/package.json`) aligned at `0.26.0`.
 
 ## [0.25.0] - 2026-12-13
 

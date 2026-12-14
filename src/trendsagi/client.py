@@ -591,7 +591,7 @@ class TrendsAGIClient:
         :param geo: Market country code, e.g. ``US`` or ``GB``.
         :param category: Exact category filter.
         :param product_type: ``physical`` or ``software``.
-        :param marketplace: Marketplace filter, e.g. ``amazon``, ``shopify``, ``tiktok_shop``.
+        :param marketplace: Marketplace filter, e.g. ``amazon``, ``tiktok_shop``, ``direct``.
         :param source: ``tiktok``, ``dossier``, ``launch``, or ``multi``.
         :param lifecycle: ``breakout``, ``sustained``, ``viral_spike``, ``emerging``, or ``fading``.
         :param sort: ``score`` (default), ``views``, ``velocity``, ``mentions``, ``search_volume``, or ``newest``.
@@ -878,54 +878,6 @@ class TrendsAGIClient:
     def delete_topic_interest(self, interest_id: int) -> None:
         """Delete a specific topic interest."""
         self._request('DELETE', f'/api/user/interests/{interest_id}')
-
-    # --- Export Settings Methods ---
-
-    def get_export_settings(self) -> List[models.ExportConfig]:
-        """Get all export configurations."""
-        response_data = self._request('GET', '/api/user/export/settings')
-        # Expecting list of configs
-        if isinstance(response_data, list):
-            return [models.ExportConfig.model_validate(item) for item in response_data]
-        return [models.ExportConfig.model_validate(item) for item in response_data.get('settings', [])]
-
-    def save_export_settings(
-        self,
-        destination: str,
-        config: Dict[str, Any],
-        schedule: str,
-        schedule_time: str,
-        is_active: bool = True,
-        selected_fields: Optional[List[str]] = None
-    ) -> models.ExportConfig:
-        """
-        Save a new export configuration.
-        """
-        payload = {
-            "destination": destination,
-            "config": config,
-            "schedule": schedule,
-            "schedule_time": schedule_time,
-            "is_active": is_active,
-            "selected_fields": selected_fields or []
-        }
-        response_data = self._request('POST', '/api/user/export/settings', json=payload)
-        return models.ExportConfig.model_validate(response_data)
-
-    def delete_export_setting(self, config_id: int) -> None:
-        """Delete an export configuration."""
-        self._request('DELETE', f'/api/user/export/settings/{config_id}')
-
-    def run_export_now(self, config_id: int) -> models.ExportRunResponse:
-        """Trigger an immediate run of an export configuration."""
-        response_data = self._request('POST', f'/api/user/export/configurations/{config_id}/run-now')
-        return models.ExportRunResponse.model_validate(response_data)
-
-    def get_export_history(self, limit: int = 20, offset: int = 0) -> models.ExportHistoryListResponse:
-        """Get history of export runs."""
-        params = {"limit": limit, "offset": offset}
-        response_data = self._request('GET', '/api/user/export/history', params=params)
-        return models.ExportHistoryListResponse.model_validate(response_data)
 
     def get_dashboard_overview(self) -> models.DashboardOverview:
         """Get key statistics, top trends, and recent alerts for the dashboard."""
@@ -1337,7 +1289,7 @@ class TrendsAGIClient:
         return self._request('GET', '/api/integrations/availability')
 
     def get_integration_status(self, provider: str) -> Dict[str, Any]:
-        """Get connection status for a provider (slack, shopify, meta-capi, reddit-ads, etc.)."""
+        """Get connection status for a provider (slack, meta-capi, reddit-ads)."""
         return self._request('GET', f'/api/integrations/{provider}/status')
 
     def get_ad_platform_auth_url(self, platform: str, client_id: Optional[str] = None) -> Dict[str, Any]:
@@ -1405,29 +1357,31 @@ class TrendsAGIClient:
             json={"channel_id": channel_id, "channel_name": channel_name},
         )
 
-    def update_slack_settings(self, notifications_enabled: bool) -> Dict[str, Any]:
-        """Enable or pause Slack notifications."""
+    def update_slack_settings(
+        self,
+        send_new_trend_alerts: Optional[bool] = None,
+        *,
+        notifications_enabled: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        """Enable or pause Slack new-trend-alert notifications.
+
+        The stored field is ``send_new_trend_alerts``. The older keyword
+        ``notifications_enabled`` is still accepted and mapped to the same
+        setting; disconnecting Slack remains a separate call.
+        """
+        if send_new_trend_alerts is None:
+            send_new_trend_alerts = notifications_enabled
+        if send_new_trend_alerts is None:
+            raise ValueError("send_new_trend_alerts is required")
         return self._request(
             'PUT',
             '/api/integrations/slack/settings',
-            json={"notifications_enabled": notifications_enabled},
+            json={"send_new_trend_alerts": bool(send_new_trend_alerts)},
         )
 
     def disconnect_slack(self) -> Dict[str, Any]:
         """Disconnect the Slack integration."""
         return self._request('POST', '/api/integrations/slack/disconnect')
-
-    def get_shopify_auth_url(self, shop: str) -> Dict[str, Any]:
-        """Get the OAuth authorization URL to connect a Shopify store domain."""
-        return self._request('GET', '/api/integrations/shopify/auth', params={"shop": shop})
-
-    def get_shopify_status(self) -> Dict[str, Any]:
-        """Check Shopify integration status."""
-        return self._request('GET', '/api/integrations/shopify/status')
-
-    def disconnect_shopify(self) -> Dict[str, Any]:
-        """Disconnect the Shopify integration."""
-        return self._request('POST', '/api/integrations/shopify/disconnect')
 
     def get_meta_capi_status(self) -> Dict[str, Any]:
         """Check Meta Conversions API (CAPI) integration status."""
@@ -1600,16 +1554,188 @@ class TrendsAGIClient:
             payload["target_roas"] = target_roas
         return self._request('PUT', '/api/paid-media/targets', json=payload)
 
-    def get_paid_media_alerts(self, status: Optional[str] = None, limit: int = 20) -> Any:
-        """List paid media guardrail alerts."""
-        params: Dict[str, Any] = {"limit": limit}
-        if status:
-            params["status"] = status
-        return self._request('GET', '/api/paid-media/alerts', params=params)
-
     def acknowledge_paid_media_alert(self, alert_id: int) -> Dict[str, Any]:
         """Acknowledge a paid media guardrail alert."""
         return self._request('POST', f'/api/paid-media/alerts/{alert_id}/acknowledge')
+
+    # --- Agent action approval queue ---
+
+    def get_agent_actions(self, status: Optional[str] = None, limit: int = 20) -> Dict[str, Any]:
+        """List the account's agent action requests (pending and decided)."""
+        params: Dict[str, Any] = {"limit": limit}
+        if status and status not in ("all", "any"):
+            params["status"] = status
+        return self._request('GET', '/api/agent/actions', params=params)
+
+    def get_agent_action(self, action_id: int) -> Dict[str, Any]:
+        """Read one agent action request, its preview and result."""
+        return self._request('GET', f'/api/agent/actions/{action_id}')
+
+    def create_agent_action(
+        self,
+        action_type: str,
+        params: Optional[Dict[str, Any]] = None,
+        idempotency_key: Optional[str] = None,
+        client_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Create a pending action request for the signed-in owner to approve.
+
+        Nothing changes until the owner opens the returned ``approval_url`` in
+        TrendsAGI and approves it. Approve/reject are browser-session only.
+        """
+        payload: Dict[str, Any] = {"action_type": action_type, "params": params or {}}
+        if idempotency_key:
+            payload["idempotency_key"] = idempotency_key
+        if client_id is not None:
+            payload["client_id"] = str(client_id)
+        return self._request('POST', '/api/agent/actions', json=payload)
+
+    def cancel_agent_action(self, action_id: int) -> Dict[str, Any]:
+        """Cancel a pending agent action request."""
+        return self._request('POST', f'/api/agent/actions/{action_id}/cancel')
+
+    # --- Paid media and reporting reads ---
+
+    def _client_params(self, client_id: Optional[str]) -> Dict[str, Any]:
+        return {"client_id": str(client_id)} if client_id not in (None, "") else {}
+
+    def get_paid_media_overview(self, window_days: Optional[int] = None, client_id: Optional[str] = None) -> Dict[str, Any]:
+        """Paid media overview: connected accounts, spend, results and findings."""
+        params = self._client_params(client_id)
+        if window_days is not None:
+            params["window_days"] = window_days
+        return self._request('GET', '/api/paid-media/overview', params=params or None)
+
+    def get_paid_media_campaigns(
+        self,
+        from_date: Optional[str] = None,
+        to_date: Optional[str] = None,
+        platform: Optional[str] = None,
+        client_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """List paid media campaigns with spend, delivery, conversions, CPA and ROAS."""
+        params = self._client_params(client_id)
+        if from_date:
+            params["from"] = from_date
+        if to_date:
+            params["to"] = to_date
+        if platform:
+            params["platform"] = platform
+        return self._request('GET', '/api/paid-media/campaigns', params=params or None)
+
+    def get_paid_media_campaign(
+        self,
+        platform: str,
+        campaign_id: str,
+        account_id: Optional[str] = None,
+        from_date: Optional[str] = None,
+        to_date: Optional[str] = None,
+        client_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Read one paid media campaign's daily series, ad groups and ads."""
+        params = self._client_params(client_id)
+        if account_id:
+            params["account_id"] = account_id
+        if from_date:
+            params["from"] = from_date
+        if to_date:
+            params["to"] = to_date
+        return self._request('GET', f'/api/paid-media/campaigns/{platform}/{campaign_id}', params=params or None)
+
+    def get_paid_media_guardrails(
+        self,
+        window_days: Optional[int] = None,
+        level: Optional[str] = None,
+        platform: Optional[str] = None,
+        client_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Evaluate profit guardrails for connected ad accounts/campaigns."""
+        params = self._client_params(client_id)
+        if window_days is not None:
+            params["window_days"] = window_days
+        if level:
+            params["level"] = level
+        if platform:
+            params["platform"] = platform
+        return self._request('GET', '/api/paid-media/guardrails', params=params or None)
+
+    def get_paid_media_fatigue(
+        self,
+        level: Optional[str] = None,
+        window_days: Optional[int] = None,
+        client_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Read creative fatigue scores per campaign or ad."""
+        params = self._client_params(client_id)
+        if level:
+            params["level"] = level
+        if window_days is not None:
+            params["window_days"] = window_days
+        return self._request('GET', '/api/paid-media/fatigue', params=params or None)
+
+    def get_paid_media_retros(self, weeks: int = 12) -> Dict[str, Any]:
+        """List weekly paid media retros."""
+        return self._request('GET', '/api/paid-media/retro', params={"weeks": weeks})
+
+    def get_paid_media_retro(self, week_start: str) -> Dict[str, Any]:
+        """Read one weekly paid media retro by week start date (YYYY-MM-DD)."""
+        return self._request('GET', f'/api/paid-media/retro/{week_start}')
+
+    def get_trend_spend(
+        self,
+        trend_id: Optional[int] = None,
+        platform: Optional[str] = None,
+        client_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Read trend-versus-spend matching."""
+        params = self._client_params(client_id)
+        if trend_id is not None:
+            params["trend_id"] = trend_id
+        if platform:
+            params["platform"] = platform
+        return self._request('GET', '/api/paid-media/trend-spend', params=params or None)
+
+    def get_creative_matrix(self) -> Dict[str, Any]:
+        """Read tested creative angles and outcomes."""
+        return self._request('GET', '/api/creative/matrix')
+
+    def get_next_creative_test(self) -> Dict[str, Any]:
+        """Read the next recommended creative test."""
+        return self._request('GET', '/api/creative/matrix/next-test')
+
+    def get_report_sources(self) -> Dict[str, Any]:
+        """List connected report sources and readiness."""
+        return self._request('GET', '/api/reports/sources')
+
+    def get_saved_reports(self) -> Dict[str, Any]:
+        """List saved reports."""
+        return self._request('GET', '/api/reports/saved')
+
+    def get_saved_report(self, report_id: int) -> Dict[str, Any]:
+        """Read one saved report."""
+        return self._request('GET', f'/api/reports/saved/{report_id}')
+
+    def list_clients(self) -> Dict[str, Any]:
+        """List agency client workspaces visible to this account."""
+        return self._request('GET', '/api/org/clients/overview')
+
+    def get_paid_media_alerts(
+        self,
+        status: Optional[str] = None,
+        limit: int = 20,
+        severity: Optional[str] = None,
+        platform: Optional[str] = None,
+        client_id: Optional[str] = None,
+    ) -> Any:
+        """List paid media guardrail and anomaly alerts."""
+        params: Dict[str, Any] = {"limit": limit, **self._client_params(client_id)}
+        if status:
+            params["status"] = status
+        if severity:
+            params["severity"] = severity
+        if platform:
+            params["platform"] = platform
+        return self._request('GET', '/api/paid-media/alerts', params=params)
 
     def invite_organization_member(self, email: str, role: str = "member") -> Dict[str, Any]:
         """Invite a member to the organization (requires owner or admin permissions)."""

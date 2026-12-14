@@ -435,7 +435,6 @@ def test_ask_integrations_keywords_paid_media_and_api_keys_commands(api, capsys,
     api.routes[("PUT", "/api/integrations/ads/reddit_ads/selection")] = (200, {"success": True}, "application/json")
     api.routes[("POST", "/api/integrations/ads/reddit_ads/sync-now")] = (200, {"queued": True}, "application/json")
     api.routes[("GET", "/api/integrations/slack/auth")] = (200, {"auth_url": "https://slack.test"}, "application/json")
-    api.routes[("GET", "/api/integrations/shopify/auth")] = (200, {"auth_url": "https://shopify.test"}, "application/json")
     api.routes[("POST", "/api/integrations/meta-capi/connect")] = (200, {"success": True}, "application/json")
     api.routes[("POST", "/api/targeting-keywords")] = (200, {"id": 5, "keyword": "sneakers"}, "application/json")
     api.routes[("PATCH", "/api/user/watchlist-rules/3")] = (200, {"id": 3, "enabled": True}, "application/json")
@@ -455,8 +454,8 @@ def test_ask_integrations_keywords_paid_media_and_api_keys_commands(api, capsys,
     assert api.calls[-1]["path"] == "/api/integrations/ads/reddit_ads/sync-now"
 
     assert run(capsys, "integrations", "slack-auth")[0] == 0
-    assert run(capsys, "integrations", "shopify-auth", "--shop", "acme.myshopify.com")[0] == 0
-    assert api.calls[-1]["query"] == {"shop": "acme.myshopify.com"}
+    assert run(capsys, "integrations", "slack-settings", "--send-new-trend-alerts", "false")[0] == 0
+    assert api.calls[-1]["body"] == {"send_new_trend_alerts": False}
 
     assert run(capsys, "integrations", "meta-capi-connect", "--pixel-id", "123", "--access-token", "tok")[0] == 0
     assert api.calls[-1]["body"] == {"pixel_id": "123", "access_token": "tok"}
@@ -472,6 +471,38 @@ def test_ask_integrations_keywords_paid_media_and_api_keys_commands(api, capsys,
 
     assert run(capsys, "api-keys", "create", "ci-runner")[0] == 0
     assert api.calls[-1]["body"] == {"name": "ci-runner"}
+
+
+def test_actions_reports_paid_media_reads_and_clients_commands(api, capsys, monkeypatch):
+    monkeypatch.setenv("TRENDSAGI_API_KEY", KEY)
+    api.routes[("GET", "/api/agent/actions")] = (200, {"actions": [{"id": 4, "status": "pending"}]}, "application/json")
+    api.routes[("GET", "/api/agent/actions/4")] = (200, {"id": 4, "status": "pending", "approval_url": "https://app.trendsagi.com/agent-actions/4"}, "application/json")
+    api.routes[("POST", "/api/agent/actions")] = (201, {"id": 5, "status": "pending", "approval_url": "https://app.trendsagi.com/agent-actions/5"}, "application/json")
+    api.routes[("POST", "/api/agent/actions/4/cancel")] = (200, {"id": 4, "status": "canceled"}, "application/json")
+    api.routes[("GET", "/api/reports/saved")] = (200, {"reports": []}, "application/json")
+    api.routes[("POST", "/api/reports/marketing")] = (200, {"rows": []}, "application/json")
+    api.routes[("GET", "/api/paid-media/campaigns")] = (200, {"campaigns": []}, "application/json")
+    api.routes[("GET", "/api/paid-media/overview")] = (200, {"accounts": []}, "application/json")
+    api.routes[("GET", "/api/org/clients/overview")] = (200, {"clients": [{"id": 7, "name": "Acme"}]}, "application/json")
+
+    assert run(capsys, "actions", "list", "--status", "pending")[0] == 0
+    assert api.calls[-1]["query"] == {"limit": "20", "status": "pending"}
+    assert run(capsys, "actions", "get", "4")[0] == 0
+    assert api.calls[-1]["path"] == "/api/agent/actions/4"
+    assert run(capsys, "actions", "create", "--type", "watchlist.add", "--params", '{"keyword":"oat milk"}')[0] == 0
+    assert api.calls[-1]["body"] == {"action_type": "watchlist.add", "params": {"keyword": "oat milk"}}
+    assert run(capsys, "actions", "cancel", "4", "--yes")[0] == 0
+    assert api.calls[-1]["path"] == "/api/agent/actions/4/cancel"
+
+    assert run(capsys, "reports", "saved")[0] == 0
+    assert run(capsys, "reports", "marketing", "--report", "channel_performance", "--range", "last_7_days", "--yes")[0] == 0
+    assert api.calls[-1]["body"] == {"report": "channel_performance", "range": "last_7_days"}
+
+    assert run(capsys, "paid-media", "campaigns", "--platform", "meta_ads", "--client", "7")[0] == 0
+    assert api.calls[-1]["query"] == {"platform": "meta_ads", "client_id": "7"}
+    assert run(capsys, "paid-media", "overview")[0] == 0
+    assert run(capsys, "clients", "list")[0] == 0
+    assert api.calls[-1]["path"] == "/api/org/clients/overview"
 
 
 def test_products_and_deep_dive_credits_commands(api, capsys, monkeypatch):

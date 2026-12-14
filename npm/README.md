@@ -1,6 +1,6 @@
 # trendsagi
 
-The TrendsAGI command line: what is trending on social platforms right now, with measured volume, velocity and growth, AI insights on why each topic is moving, evidence-backed recommendations, crisis events, your watchlist and read-only SQL, from a terminal or a shell script. No dependencies; Node.js 18 or later.
+The TrendsAGI command line: what is trending on social platforms right now, with measured volume, velocity and growth, AI insights on why each topic is moving, evidence-backed recommendations, crisis events, your watchlist, read-only SQL, paid-media reads, reporting and agent action requests, from a terminal or a shell script. No dependencies; Node.js 18 or later.
 
 ## Campaign replay and outcomes
 
@@ -62,9 +62,11 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | `paid-media` | `targets`, `set-targets`, `alerts`, `acknowledge` |
 | `sql`, `schema` | One read-only PostgreSQL SELECT over your data, and the tables it can read |
 | `tools`, `find` | The agent tools (`list`, `call`), and whether TrendsAGI can do a task |
-| `webhooks`, `exports` | Create, change, test and run webhooks and data exports |
+| `webhooks` | Create, change, test and run signed webhooks |
+| `actions` | `list`, `get`, `create`, `cancel` agent approval-queue requests |
+| `reports`, `paid-media`, `clients` | Reporting, paid-media reads/guardrails and client workspaces |
 | `ads` | Connected ad platforms: `providers`, `connect`, `mode`, `sync`, `resources`, `preview`, `apply`, `streams`, `report`, `report-export` |
-| `integrations` | `availability`, `status`, `health`, `value`, `slack-*`, `shopify-*`, `meta-capi-*` |
+| `integrations` | `availability`, `status`, `health`, `value`, `slack-*`, `meta-capi-*` |
 | `api-keys` | `list`, `create`, `revoke` |
 | `stream` | Live trend updates |
 | `usage`, `status`, `api` | API usage, service status, and any endpoint without its own command |

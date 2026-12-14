@@ -2,23 +2,27 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.TrendsAGI/trendsagi",
   "title": "TrendsAGI",
-  "description": "Trending topics, products, campaign replay and commerce briefs. Read-only.",
+  "description": "Trending topics, products, campaign replay, paid-media reporting and client workspaces with owner-approved action requests.",
   "repository": {
     "url": "https://github.com/TrendsAGI/TrendsAGI",
     "source": "github"
   },
-  "version": "1.10.0",
+  "version": "1.13.0",
   "websiteUrl": "https://trendsagi.com/mcp",
   "icons": [
     {
       "src": "https://trendsagi.com/mcp/icon-512.png",
       "mimeType": "image/png",
-      "sizes": ["512x512"]
+      "sizes": [
+        "512x512"
+      ]
     },
     {
       "src": "https://trendsagi.com/mcp/icon-256.png",
       "mimeType": "image/png",
-      "sizes": ["256x256"]
+      "sizes": [
+        "256x256"
+      ]
     }
   ],
   "remotes": [

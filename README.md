@@ -103,9 +103,13 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | `sql`, `schema` | One read-only PostgreSQL SELECT over your data, and the tables it can read |
 | `ask` | Ask TrendsAGI across filtered trends, integrations, and workspace setup |
 | `tools` `list` `call`, `find` | The agent tools, and whether TrendsAGI can do a task |
-| `webhooks`, `exports` | Create, change, test and run webhooks and data exports |
+| `webhooks` | Create, change, test and run signed webhooks |
+| `actions` `list` `get` `create` `cancel` | Agent approval queue: inspect or request a change for owner approval in the app |
+| `reports` `sources` `saved` `marketing` | Marketing reports and saved reports (plan-gated) |
+| `paid-media` `overview` `campaigns` `guardrails` `alerts` `fatigue` `retros` `trend-spend` `creative-matrix` | Paid media reads, guardrails and targets |
+| `clients` `list` | Agency client workspaces |
 | `ads` `providers` `connect` `mode` `sync` `resources` `preview` `apply` `report` `report-export` | Connected ad platforms: OAuth setup, modes, sync, trend-based changes and reports |
-| `integrations` `availability` `status` `health` `value` | Integration status, Slack/Shopify/Meta CAPI setup, and delivery health |
+| `integrations` `availability` `status` `health` `value` | Integration status, Slack/Meta CAPI setup, and delivery health |
 | `api-keys` `list` `create` `revoke` | Manage API keys from the CLI (never exposed via MCP) |
 | `stream` | Live trend updates as JSON lines |
 | `usage`, `status`, `api` | API usage, service status, and any endpoint without its own command |
@@ -157,13 +161,13 @@ Add the hosted MCP server, sign in to TrendsAGI and approve the connection:
 https://api.trendsagi.com/mcp
 ```
 
-Then ask *"What is accelerating fastest in Technology this week, and who should I target with it?"* The hosted tools are read-only, and each call counts as one API request. Each connection gets its own key, listed as "AI connector: <assistant>" under Profile > API Keys; delete it to disconnect. Clients without OAuth can send an API key as `Authorization: Bearer <key>`. Guide: [trendsagi.com/mcp](https://trendsagi.com/mcp).
+Then ask *"What is accelerating fastest in Technology this week, and who should I target with it?"* Direct hosted reads are read-only, write-like `request_*` tools only create pending actions for the signed-in owner to approve at https://app.trendsagi.com/agent-actions, and each call counts as one API request. New connector keys are scoped to reads plus action requests; existing API keys keep their authority. Each connection gets its own key, listed as "AI connector: <assistant>" under Profile > API Keys; delete it to disconnect. Clients without OAuth can send an API key as `Authorization: Bearer <key>`. Guide: [trendsagi.com/mcp](https://trendsagi.com/mcp).
 
 The hosted server also publishes the TrendsAGI paid-media skill over MCP (SEP-2640) at `skill://trendsagi/SKILL.md`. Clients that support the `io.modelcontextprotocol/skills` extension discover it with `skills/list` and load it with `resources/read`; the manifest carries a SHA-256 digest and byte size for every file. Clients without the extension still receive the server instructions and tool descriptions, and the plugin distributions keep a bundled copy of the skill.
 
 ## Build an agent with Cursor Agent SDK
 
-[Agent SDK](https://cursor.com/docs/agent-sdk) defines agents as a folder of Markdown and TypeScript. Add TrendsAGI with one file and the agent gets the hosted MCP server's read-only tools by name:
+[Agent SDK](https://cursor.com/docs/agent-sdk) defines agents as a folder of Markdown and TypeScript. Add TrendsAGI with one file and the agent gets the hosted MCP server's read tools and owner-approved action-request tools by name:
 
 ```ts
 // bot/mcp-connections/trendsagi.ts
@@ -185,7 +189,7 @@ agent-sdk run --dir . --message "What is rising fastest in Technology this week?
 
 ## Use TrendsAGI from your browser's agent (WebMCP)
 
-[WebMCP](https://webmachinelearning.github.io/webmcp/) lets a web page hand tools to the AI agent built into the browser (Chrome and Edge in origin trials, ChatGPT desktop, Brave Leo). While you are signed in to [app.trendsagi.com](https://app.trendsagi.com), the app registers TrendsAGI's read-only tools with `document.modelContext`, so the agent uses them with your session: no connector or API key, and calls count as app use rather than API usage. trendsagi.com offers public tools (docs search, trend reports, plans and the free calculators) to every visitor.
+[WebMCP](https://webmachinelearning.github.io/webmcp/) lets a web page hand tools to the AI agent built into the browser (Chrome and Edge in origin trials, ChatGPT desktop, Brave Leo). While you are signed in to [app.trendsagi.com](https://app.trendsagi.com), the app registers TrendsAGI's tools (reads and approval-gated action requests) with `document.modelContext`, so the agent uses them with your session: no connector or API key, and calls count as app use rather than API usage. trendsagi.com offers public tools (docs search, trend reports, plans and the free calculators) to every visitor.
 
 To put TrendsAGI tools on **your own** site, register them in your page and run them on your server, which keeps the API key:
 
@@ -200,7 +204,7 @@ tools.call("list_trends", args)    # run the call your page forwards
 
 ## Agent tools
 
-One registry, every format. The tools are **read-only by default**; `add_to_watchlist` and `update_recommendation` appear only with `allow_writes=True` (or `trendsagi mcp --allow-writes`).
+One registry, every format. The tools are **read-only by default**; write tools (`add_to_watchlist`, `update_recommendation`, `create_agent_action`, integration setup and guardrail edits) appear only with `allow_writes=True` (or `trendsagi mcp --allow-writes`).
 
 | Tool | What the agent gets |
 | --- | --- |

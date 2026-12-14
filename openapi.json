@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TrendsAGI API",
-    "version": "1.0.0",
-    "description": "REST API for measured trending-topic volume, velocity and growth, AI-generated trend insights, recommendations, alerts, exports and integrations. A free Developer plan includes 100 API calls per day; paid plans raise the limits. Documentation: https://trendsagi.com/api-docs",
+    "version": "0.26.0",
+    "description": "REST API for measured trending-topic volume, velocity and growth, AI-generated trend insights, recommendations, alerts, paid-media reporting, integrations and owner-approved agent actions. A free Developer plan includes 100 API calls per day; paid plans raise the limits. Documentation: https://trendsagi.com/api-docs",
     "termsOfService": "https://trendsagi.com/terms",
     "contact": {
       "name": "TrendsAGI",
@@ -57,6 +57,22 @@
     },
     {
       "name": "Export"
+    },
+    {
+      "name": "Agent Actions",
+      "description": "Agent approval queue"
+    },
+    {
+      "name": "Paid Media",
+      "description": "Paid media reads, guardrails and targets"
+    },
+    {
+      "name": "Reporting",
+      "description": "Marketing and saved reports"
+    },
+    {
+      "name": "Organization",
+      "description": "Organization, team and clients"
     }
   ],
   "paths": {
@@ -66,12 +82,74 @@
         "summary": "Read published replay, commerce, brief or outcome records without private files",
         "security": [],
         "parameters": [
-          {"name":"mode","in":"query","schema":{"type":"string","enum":["brief","commerce","replay","outcomes"]}},
-          {"name":"q","in":"query","schema":{"type":"string","maxLength":180}},
-          {"name":"category","in":"query","schema":{"type":"string","maxLength":120}},
-          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":1200}}
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "brief",
+                "commerce",
+                "replay",
+                "outcomes"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 180
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1200
+            }
+          }
         ],
-        "responses": {"200":{"description":"Dated public records with source links and checkpoint states","content":{"application/json":{"schema":{"type":"object","properties":{"records":{"type":"array","items":{"type":"object"}},"method":{"type":"string"},"open":{"type":"string"},"monitor":{"type":"string"}}}}}}}
+        "responses": {
+          "200": {
+            "description": "Dated public records with source links and checkpoint states",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "records": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "open": {
+                      "type": "string"
+                    },
+                    "monitor": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/trends": {
@@ -4396,316 +4474,12 @@
                 "example": {
                   "released": [
                     "slack",
-                    "shopify",
                     "meta_capi",
                     "reddit_ads",
                     "bigquery",
                     "google_sheets",
                     "webhook_reactor"
                   ]
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
-    "/api/integrations/shopify/status": {
-      "get": {
-        "tags": [
-          "Integrations"
-        ],
-        "operationId": "getShopifyStatus",
-        "summary": "Check Shopify connector readiness, connection state, and saved selection metadata.",
-        "description": "Check Shopify connector readiness, connection state, and saved selection metadata.",
-        "x-plan-tier": "Advantage",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "configured": true,
-                  "is_connected": true,
-                  "shop_domain": "example-store.myshopify.com",
-                  "connected_at": "2026-02-19T18:42:00Z",
-                  "selection": {
-                    "product_id": "gid://shopify/Product/1234567890",
-                    "metafield_namespace": "trendsagi",
-                    "metafield_key": "trend_context",
-                    "auto_push_enabled": true
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
-    "/api/integrations/shopify/auth": {
-      "get": {
-        "tags": [
-          "Integrations"
-        ],
-        "operationId": "getShopifyAuthUrl",
-        "summary": "Request Shopify OAuth URL for a specific store domain.",
-        "description": "Request Shopify OAuth URL for a specific store domain.",
-        "x-plan-tier": "Advantage",
-        "parameters": [
-          {
-            "name": "shop",
-            "in": "query",
-            "required": true,
-            "description": "Required. Shopify shop domain (for example: your-store.myshopify.com).",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "shop_domain": "example-store.myshopify.com",
-                  "url": "https://example-store.myshopify.com/admin/oauth/authorize?client_id=..."
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
-    "/api/integrations/shopify/products": {
-      "get": {
-        "tags": [
-          "Integrations"
-        ],
-        "operationId": "getShopifyProducts",
-        "summary": "List Shopify products from the connected store for selection mapping.",
-        "description": "List Shopify products from the connected store for selection mapping.",
-        "x-plan-tier": "Advantage",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "products": [
-                    {
-                      "product_id": "gid://shopify/Product/1234567890",
-                      "title": "Performance Running Shoes",
-                      "handle": "performance-running-shoes",
-                      "status": "active",
-                      "vendor": "Trends Sports",
-                      "product_type": "Footwear",
-                      "updated_at": "2026-02-18T22:20:00Z"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
-    "/api/integrations/shopify/selection": {
-      "put": {
-        "tags": [
-          "Integrations"
-        ],
-        "operationId": "putShopifySelection",
-        "summary": "Save Shopify selection settings for automation rules and metafield destination.",
-        "description": "Save Shopify selection settings for automation rules and metafield destination.",
-        "x-plan-tier": "Advantage",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "success": true
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        },
-        "requestBody": {
-          "description": "Shopify automation + destination settings.",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "product_id": {
-                    "type": "string",
-                    "description": "Required. Shopify product identifier."
-                  },
-                  "product_title": {
-                    "type": "string",
-                    "description": "Optional display label."
-                  },
-                  "metafield_namespace": {
-                    "type": "string",
-                    "description": "Optional. Defaults to `trendsagi` if omitted."
-                  },
-                  "metafield_key": {
-                    "type": "string",
-                    "description": "Optional. Defaults to `trend_context` if omitted."
-                  },
-                  "auto_push_enabled": {
-                    "type": "boolean",
-                    "description": "Optional. Enable automation-triggered pushes."
-                  },
-                  "trend_categories": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Optional category allowlist."
-                  },
-                  "trend_keywords": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Optional keyword allowlist."
-                  },
-                  "min_velocity": {
-                    "type": "number",
-                    "description": "Optional minimum velocity threshold."
-                  },
-                  "min_sentiment": {
-                    "type": "string",
-                    "description": "Optional sentiment gate."
-                  }
-                },
-                "required": [
-                  "product_id"
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/integrations/shopify/push": {
-      "post": {
-        "tags": [
-          "Integrations"
-        ],
-        "operationId": "postShopifyPush",
-        "summary": "Manual Shopify push route is currently disabled.",
-        "description": "Manual Shopify push route is currently disabled.\n\nReturns HTTP 410 Gone. Use automated selection rules instead of manual push calls.",
-        "x-plan-tier": "Advantage",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "error": "Manual Shopify push is disabled. Configure automatic Shopify rules in selection settings."
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        },
-        "requestBody": {
-          "description": "Not used while endpoint is disabled.",
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "event": {
-                    "type": "string",
-                    "description": "Optional event name."
-                  },
-                  "product_id": {
-                    "type": "string",
-                    "description": "Optional product override."
-                  },
-                  "data": {
-                    "type": "object",
-                    "description": "Optional payload data."
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/integrations/shopify/disconnect": {
-      "post": {
-        "tags": [
-          "Integrations"
-        ],
-        "operationId": "postShopifyDisconnect",
-        "summary": "Disconnect Shopify integration and clear stored connector credentials.",
-        "description": "Disconnect Shopify integration and clear stored connector credentials.",
-        "x-plan-tier": "Advantage",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
                 }
               }
             }
@@ -6027,7 +5801,7 @@
             "name": "provider",
             "in": "query",
             "required": false,
-            "description": "Optional provider filter (for example: meta_capi, shopify, google_sheets).",
+            "description": "Optional provider filter (for example: meta_capi, google_sheets).",
             "schema": {
               "type": "string"
             }
@@ -6306,46 +6080,28 @@
           "Integrations"
         ],
         "operationId": "updateSlackSettings",
-        "summary": "Enable or disable Slack notifications without disconnecting the workspace.",
-        "description": "Enable or disable Slack notifications without disconnecting the workspace.",
-        "x-plan-tier": "Scale",
+        "summary": "Update Slack new-trend-alert setting",
+        "description": "Accepts send_new_trend_alerts (and legacy notifications_enabled); leaves is_active untouched.",
         "responses": {
           "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "success": true
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
+            "description": "OK"
           }
         },
         "requestBody": {
-          "description": "Notification settings update.",
           "required": true,
+          "description": "Setting",
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
+                  "send_new_trend_alerts": {
+                    "type": "boolean"
+                  },
                   "notifications_enabled": {
-                    "type": "boolean",
-                    "description": "Required. Toggle notifications on/off."
+                    "type": "boolean"
                   }
-                },
-                "required": [
-                  "notifications_enabled"
-                ]
+                }
               }
             }
           }
@@ -6437,7 +6193,7 @@
         ],
         "operationId": "createWebhook",
         "summary": "Subscribe to measured velocity or category events via webhook.",
-        "description": "Subscribe to measured velocity or category events via webhook. Each delivery includes `X-Webhook-Signature`, a lowercase hexadecimal HMAC-SHA256 over the exact raw JSON request body.\n\nSupported Platforms: Works with AWS Lambda, Google Cloud Functions, Slack, Discord, Microsoft Teams, PagerDuty, Datadog, Shopify, Salesforce, and any system that accepts POST requests.\n\nOnly trend_velocity and trend_category have production event sources. Other legacy trigger names are rejected rather than saved as inert subscriptions.\n\nsigning_secret is returned only by create and rotate-secret. Store it immediately; list and update responses never expose it.\n\nNew subscriptions start paused. Save the one-time secret, send a signed test, then PATCH is_active to true.\n\nVerify the signature against the unmodified raw request bytes with a constant-time comparison. Re-serializing parsed JSON can change the bytes and invalidate a correct signature.",
+        "description": "Subscribe to measured velocity or category events via webhook. Each delivery includes `X-Webhook-Signature`, a lowercase hexadecimal HMAC-SHA256 over the exact raw JSON request body.\n\nSupported Platforms: Works with AWS Lambda, Google Cloud Functions, Slack, Discord, Microsoft Teams, PagerDuty, Datadog, Salesforce, and any system that accepts POST requests.\n\nOnly trend_velocity and trend_category have production event sources. Other legacy trigger names are rejected rather than saved as inert subscriptions.\n\nsigning_secret is returned only by create and rotate-secret. Store it immediately; list and update responses never expose it.\n\nNew subscriptions start paused. Save the one-time secret, send a signed test, then PATCH is_active to true.\n\nVerify the signature against the unmodified raw request bytes with a constant-time comparison. Re-serializing parsed JSON can change the bytes and invalidate a correct signature.",
         "x-plan-tier": "Scale",
         "responses": {
           "200": {
@@ -7279,472 +7035,6 @@
         }
       }
     },
-    "/api/user/export/settings": {
-      "get": {
-        "tags": [
-          "Export"
-        ],
-        "operationId": "getExportConfigs",
-        "summary": "Retrieve configured cloud export destinations.",
-        "description": "Retrieve configured cloud export destinations. Exports are on demand and start only when an authorized Scale user selects Run Now.",
-        "x-plan-tier": "Scale",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {}
-                },
-                "example": [
-                  {
-                    "id": 1,
-                    "user_id": 7,
-                    "destination": "aws",
-                    "config": {
-                      "bucket": "customer-signal-exports",
-                      "region": "eu-west-2",
-                      "accessKeyId": "********",
-                      "secretAccessKey": "********"
-                    },
-                    "schedule": "manual",
-                    "is_active": true,
-                    "selected_fields": [
-                      "trend_name",
-                      "snapshot_volume"
-                    ],
-                    "report_kind": "sql_custom",
-                    "created_at": "2026-07-18T09:00:00Z",
-                    "updated_at": "2026-07-18T09:00:00Z"
-                  }
-                ]
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Export"
-        ],
-        "operationId": "createExportConfig",
-        "summary": "Create or update a cloud destination for on-demand export delivery.",
-        "description": "Create or update a cloud destination for on-demand export delivery. Destination credentials are encrypted at rest and redacted from API responses.\n\nScheduled tenant exports are not offered. Legacy daily settings are normalized to manual during migration 057.",
-        "x-plan-tier": "Scale",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "id": 2,
-                  "user_id": 7,
-                  "destination": "aws",
-                  "config": {
-                    "bucket": "customer-signal-exports",
-                    "region": "eu-west-2",
-                    "accessKeyId": "********",
-                    "secretAccessKey": "********"
-                  },
-                  "schedule": "manual",
-                  "is_active": true,
-                  "selected_fields": [
-                    "trend_name",
-                    "snapshot_volume"
-                  ],
-                  "report_kind": "sql_custom",
-                  "created_at": "2026-07-18T09:00:00Z",
-                  "updated_at": "2026-07-18T09:00:00Z"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        },
-        "requestBody": {
-          "description": "Export configuration.",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "destination": {
-                    "type": "string",
-                    "description": "Required. Cloud provider: \"aws\", \"azure\", \"gcp\", \"snowflake\"."
-                  },
-                  "config": {
-                    "type": "object",
-                    "description": "Required. Provider-specific credentials and settings."
-                  },
-                  "schedule": {
-                    "type": "string",
-                    "description": "Optional compatibility field. Only \"manual\" or \"none\" is accepted; both require Run Now."
-                  },
-                  "selected_fields": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Required. List of field IDs to export."
-                  }
-                },
-                "required": [
-                  "destination",
-                  "config",
-                  "selected_fields"
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/user/export/configurations/{config_id}": {
-      "get": {
-        "tags": [
-          "Export"
-        ],
-        "operationId": "getExportConfig",
-        "summary": "Retrieve one owned destination using the same redacted write-only credential contract as the settings list.",
-        "description": "Retrieve one owned destination using the same redacted write-only credential contract as the settings list.",
-        "x-plan-tier": "Scale",
-        "parameters": [
-          {
-            "name": "config_id",
-            "in": "path",
-            "required": true,
-            "description": "The owned export configuration ID.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "id": 2,
-                  "user_id": 7,
-                  "destination": "aws",
-                  "config": {
-                    "bucket": "customer-signal-exports",
-                    "region": "eu-west-2",
-                    "accessKeyId": "********",
-                    "secretAccessKey": "********"
-                  },
-                  "schedule": "manual",
-                  "is_active": true,
-                  "selected_fields": [
-                    "trend_name",
-                    "snapshot_volume"
-                  ],
-                  "report_kind": "sql_custom",
-                  "created_at": "2026-07-18T09:00:00Z",
-                  "updated_at": "2026-07-18T09:00:00Z"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Export"
-        ],
-        "operationId": "updateExportConfig",
-        "summary": "Update an owned destination.",
-        "description": "Update an owned destination. Omit masked or blank write-only credentials to keep the stored value; provide a new value to rotate it.",
-        "x-plan-tier": "Scale",
-        "parameters": [
-          {
-            "name": "config_id",
-            "in": "path",
-            "required": true,
-            "description": "The owned export configuration ID.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "id": 2,
-                  "destination": "aws",
-                  "schedule": "manual",
-                  "is_active": true
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        },
-        "requestBody": {
-          "description": "Full destination settings using the create contract.",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "destination": {
-                    "type": "string",
-                    "description": "Required supported destination."
-                  },
-                  "config": {
-                    "type": "object",
-                    "description": "Provider settings; unchanged write-only values may be omitted."
-                  },
-                  "schedule": {
-                    "type": "string",
-                    "description": "Use \"manual\"."
-                  },
-                  "is_active": {
-                    "type": "boolean",
-                    "description": "Whether Run Now is enabled."
-                  },
-                  "selected_fields": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Fields for a sql_custom export."
-                  }
-                },
-                "required": [
-                  "destination"
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/user/export/configurations/{config_id}/run-now": {
-      "post": {
-        "tags": [
-          "Export"
-        ],
-        "operationId": "runExportNow",
-        "summary": "Authorize, reserve, and queue one export from an active owned configuration.",
-        "description": "Authorize, reserve, and queue one export from an active owned configuration. Success means the task broker acknowledged the work, not that cloud delivery has finished.\n\nPoll export history for execution_log_id until status is success, failed, or skipped.\n\nDaily exhaustion returns 429, X-Error-Code: EXPORT_LIMIT_REACHED, code EXPORT_LIMIT_REACHED, current_usage, and daily_limit.\n\nA queue outage returns an error and records a failed attempt without consuming the successful/in-flight daily quota.",
-        "x-plan-tier": "Scale",
-        "parameters": [
-          {
-            "name": "config_id",
-            "in": "path",
-            "required": true,
-            "description": "The active owned export configuration ID.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "success": true,
-                  "message": "Export triggered successfully",
-                  "execution_log_id": 91
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
-    "/api/user/export/usage": {
-      "get": {
-        "tags": [
-          "Export"
-        ],
-        "operationId": "getExportUsage",
-        "summary": "Retrieve today's in-flight and successful manual-export usage using the same status set as Run Now enforcement.",
-        "description": "Retrieve today's in-flight and successful manual-export usage using the same status set as Run Now enforcement.",
-        "x-plan-tier": "Scale",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "current_usage": 1,
-                  "daily_limit": 25,
-                  "plan_name": "Scale",
-                  "is_unlimited": false
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
-    "/api/user/export/history": {
-      "get": {
-        "tags": [
-          "Export"
-        ],
-        "operationId": "getExportHistory",
-        "summary": "List the authenticated user's export execution records for completion polling and audit.",
-        "description": "List the authenticated user's export execution records for completion polling and audit.",
-        "x-plan-tier": "Scale",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Optional. 1-100, default 20.",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "description": "Optional non-negative offset.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "history": [
-                    {
-                      "id": 91,
-                      "export_configuration_id": 2,
-                      "execution_time": "2026-07-18T09:15:00Z",
-                      "destination": "aws",
-                      "status": "success",
-                      "records_exported": 250
-                    }
-                  ],
-                  "meta": {
-                    "total": 1
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
-    "/api/user/export/settings/{config_id}": {
-      "delete": {
-        "tags": [
-          "Export"
-        ],
-        "operationId": "deleteExportConfig",
-        "summary": "Delete an owned export destination.",
-        "description": "Delete an owned export destination.",
-        "x-plan-tier": "Scale",
-        "parameters": [
-          {
-            "name": "config_id",
-            "in": "path",
-            "required": true,
-            "description": "The owned export configuration ID.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "example": {
-                  "message": "Export configuration deleted"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
     "/api/products": {
       "get": {
         "tags": [
@@ -7754,50 +7044,182 @@
         "summary": "List tracked emerging products and software launches.",
         "description": "List physical products and software launches aggregated from TikTok Social Pulse, Launch feeds, and trend dossiers.",
         "parameters": [
-          {"name": "q", "in": "query", "schema": {"type": "string"}, "description": "Search term across product name, brand, or description."},
-          {"name": "geo", "in": "query", "schema": {"type": "string"}, "description": "Two-letter market code (e.g. US, GB)."},
-          {"name": "category", "in": "query", "schema": {"type": "string"}, "description": "Category filter."},
-          {"name": "product_type", "in": "query", "schema": {"type": "string", "enum": ["physical", "software"]}},
-          {"name": "marketplace", "in": "query", "schema": {"type": "string"}},
-          {"name": "source", "in": "query", "schema": {"type": "string", "enum": ["tiktok", "dossier", "launch", "multi"]}},
-          {"name": "lifecycle", "in": "query", "schema": {"type": "string", "enum": ["breakout", "sustained", "viral_spike", "emerging", "fading"]}},
-          {"name": "sort", "in": "query", "schema": {"type": "string", "enum": ["score", "views", "velocity", "mentions", "search_volume", "newest"]}},
-          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}},
-          {"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0}}
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search term across product name, brand, or description."
+          },
+          {
+            "name": "geo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Two-letter market code (e.g. US, GB)."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Category filter."
+          },
+          {
+            "name": "product_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "physical",
+                "software"
+              ]
+            }
+          },
+          {
+            "name": "marketplace",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tiktok",
+                "dossier",
+                "launch",
+                "multi"
+              ]
+            }
+          },
+          {
+            "name": "lifecycle",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "breakout",
+                "sustained",
+                "viral_spike",
+                "emerging",
+                "fading"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "score",
+                "views",
+                "velocity",
+                "mentions",
+                "search_volume",
+                "newest"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Successful response",
-            "content": {"application/json": {"schema": {"type": "object"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "429": {"$ref": "#/components/responses/RateLimited"}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
         }
       }
     },
     "/api/products/{product_id}": {
       "get": {
-        "tags": ["Products & Deep Dives"],
+        "tags": [
+          "Products & Deep Dives"
+        ],
         "operationId": "getProduct",
         "summary": "Get full details for one tracked product.",
         "description": "Returns the product snapshot, cached search volume/CPC, search interest curve, related keywords, TikTok video evidence, Meta/TikTok ads, and related trends.",
         "parameters": [
-          {"name": "product_id", "in": "path", "required": true, "schema": {"type": "integer"}}
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "responses": {
-          "200": {"description": "Successful response", "content": {"application/json": {"schema": {"type": "object"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "429": {"$ref": "#/components/responses/RateLimited"}
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
         }
       }
     },
     "/api/products/{product_id}/search-volume": {
       "post": {
-        "tags": ["Products & Deep Dives"],
+        "tags": [
+          "Products & Deep Dives"
+        ],
         "operationId": "checkProductSearchVolume",
         "summary": "Fetch 30-day cached or live Google Search Volume and CPC for a product.",
         "parameters": [
-          {"name": "product_id", "in": "path", "required": true, "schema": {"type": "integer"}}
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "requestBody": {
           "content": {
@@ -7805,27 +7227,52 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "geo": {"type": "string", "default": "US"}
+                  "geo": {
+                    "type": "string",
+                    "default": "US"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": {"description": "Successful response", "content": {"application/json": {"schema": {"type": "object"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "429": {"$ref": "#/components/responses/RateLimited"}
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
         }
       }
     },
     "/api/products/{product_id}/deep-dive": {
       "post": {
-        "tags": ["Products & Deep Dives"],
+        "tags": [
+          "Products & Deep Dives"
+        ],
         "operationId": "deepDiveProduct",
         "summary": "Run a credit-backed Deep Dive for a tracked product.",
         "description": "Reserves 1 Deep Dive credit (automatically refunded if zero external sources return data) and pulls Google Search Volume/CPC, Search Interest curve, related commercial keywords, TikTok videos, and live Meta & TikTok ads.",
         "parameters": [
-          {"name": "product_id", "in": "path", "required": true, "schema": {"type": "integer"}}
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "requestBody": {
           "content": {
@@ -7833,28 +7280,913 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "geo": {"type": "string", "default": "US"}
+                  "geo": {
+                    "type": "string",
+                    "default": "US"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": {"description": "Successful response", "content": {"application/json": {"schema": {"type": "object"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "429": {"$ref": "#/components/responses/RateLimited"}
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
         }
       }
     },
     "/api/user/credits": {
       "get": {
-        "tags": ["Credits"],
+        "tags": [
+          "Credits"
+        ],
         "operationId": "getDeepDiveCredits",
         "summary": "Get the account's Deep Dive and AI credit balance.",
         "responses": {
-          "200": {"description": "Successful response", "content": {"application/json": {"schema": {"type": "object"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "429": {"$ref": "#/components/responses/RateLimited"}
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/agent/actions": {
+      "get": {
+        "tags": [
+          "Agent Actions"
+        ],
+        "operationId": "listAgentActions",
+        "summary": "List agent action requests",
+        "description": "Lists pending and decided agent action requests. Approve or reject are browser-session only.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter by status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum rows, 1-50",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Agent Actions"
+        ],
+        "operationId": "createAgentAction",
+        "summary": "Create a pending agent action request",
+        "description": "Validates one action, stores an exact preview and returns approval_url. Nothing changes until the signed-in owner approves it in the app.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "action_type and params",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action_type": {
+                    "type": "string"
+                  },
+                  "params": {
+                    "type": "object"
+                  },
+                  "idempotency_key": {
+                    "type": "string"
+                  },
+                  "client_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action_type"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/actions/{action_id}": {
+      "get": {
+        "tags": [
+          "Agent Actions"
+        ],
+        "operationId": "getAgentAction",
+        "summary": "Get an agent action request",
+        "description": "Read status, preview and result. Poll after owner approval.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "description": "Action id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/agent/actions/{action_id}/approve": {
+      "post": {
+        "tags": [
+          "Agent Actions"
+        ],
+        "operationId": "approveAgentAction",
+        "summary": "Approve and execute an action once (browser session only)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "description": "Action id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/agent/actions/{action_id}/reject": {
+      "post": {
+        "tags": [
+          "Agent Actions"
+        ],
+        "operationId": "rejectAgentAction",
+        "summary": "Reject a pending action (browser session only)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "description": "Action id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/agent/actions/{action_id}/cancel": {
+      "post": {
+        "tags": [
+          "Agent Actions"
+        ],
+        "operationId": "cancelAgentAction",
+        "summary": "Cancel a pending action",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "description": "Action id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/paid-media/overview": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "getPaidMediaOverview",
+        "summary": "Paid media overview",
+        "description": "Plan-gated paid_media_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "description": "Lookback window",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client workspace id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/paid-media/campaigns": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "listPaidMediaCampaigns",
+        "summary": "List paid media campaigns",
+        "description": "Plan-gated campaign_view_access. Missing metrics are null, never zero; currencies are never summed.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Start date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "End date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "Platform filter",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client workspace id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/paid-media/campaigns/{platform}/{campaign_id}": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "getPaidMediaCampaign",
+        "summary": "Get paid media campaign detail",
+        "description": "Daily series, ad groups and ads.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "path",
+            "required": true,
+            "description": "Ad platform",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "query",
+            "required": false,
+            "description": "Account id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Start date",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "End date",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client workspace id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/paid-media/guardrails": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "getPaidMediaGuardrails",
+        "summary": "Profit guardrails",
+        "description": "Plan-gated profit_guardrails_access. CPA/ROAS intervals are bounds, never guaranteed point values.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "description": "Window days",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "description": "ad, ad_group or campaign",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "Platform",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client workspace id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/paid-media/targets": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "listPaidMediaTargets",
+        "summary": "List guardrail targets",
+        "description": "Plan-gated profit_guardrails_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "Platform",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client workspace id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "setPaidMediaTargets",
+        "summary": "Set CPA/ROAS guardrail targets",
+        "description": "Plan-gated profit_guardrails_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "Target",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "platform": {
+                    "type": "string"
+                  },
+                  "account_id": {
+                    "type": "string"
+                  },
+                  "campaign_id": {
+                    "type": "string"
+                  },
+                  "target_cpa": {
+                    "type": "number"
+                  },
+                  "target_roas": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "platform",
+                  "account_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/paid-media/alerts": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "listPaidMediaAlerts",
+        "summary": "List spend radar alerts",
+        "description": "Plan-gated spend_radar_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "active, acknowledged or resolved",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "Severity",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "Platform",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum rows",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client workspace id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/paid-media/alerts/{alert_id}/acknowledge": {
+      "post": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "acknowledgePaidMediaAlert",
+        "summary": "Acknowledge an alert",
+        "description": "Plan-gated spend_radar_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "description": "Alert id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/paid-media/fatigue": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "getPaidMediaFatigue",
+        "summary": "Creative fatigue",
+        "description": "Plan-gated spend_radar_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "description": "campaign or ad",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "description": "Window days",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client workspace id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/paid-media/retro": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "listPaidMediaRetros",
+        "summary": "List weekly retros",
+        "description": "Plan-gated spend_retro_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/paid-media/retro/{week_start}": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "getPaidMediaRetro",
+        "summary": "Get a weekly retro",
+        "description": "Plan-gated spend_retro_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "week_start",
+            "in": "path",
+            "required": true,
+            "description": "Week start YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/paid-media/trend-spend": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "listTrendSpend",
+        "summary": "Trend-versus-spend matching",
+        "description": "Plan-gated trend_spend_radar_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "trend_id",
+            "in": "query",
+            "required": false,
+            "description": "Trend id",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "Platform",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client workspace id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/creative/matrix": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "getCreativeMatrix",
+        "summary": "Creative matrix",
+        "description": "Plan-gated creative_matrix_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/creative/matrix/next-test": {
+      "get": {
+        "tags": [
+          "Paid Media"
+        ],
+        "operationId": "getNextCreativeTest",
+        "summary": "Next creative test",
+        "description": "Plan-gated creative_matrix_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/reports/sources": {
+      "get": {
+        "tags": [
+          "Reporting"
+        ],
+        "operationId": "getReportSources",
+        "summary": "List report sources",
+        "description": "Plan-gated reporting_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/reports/saved": {
+      "get": {
+        "tags": [
+          "Reporting"
+        ],
+        "operationId": "listSavedReports",
+        "summary": "List saved reports",
+        "description": "Plan-gated reporting_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/reports/saved/{report_id}": {
+      "get": {
+        "tags": [
+          "Reporting"
+        ],
+        "operationId": "getSavedReport",
+        "summary": "Get a saved report",
+        "description": "Plan-gated reporting_access.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "description": "Saved report id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/reports/marketing": {
+      "post": {
+        "tags": [
+          "Reporting"
+        ],
+        "operationId": "runMarketingReport",
+        "summary": "Run a marketing report",
+        "description": "Plan-gated reporting_access and daily reports_generate_per_day allowance. Hosted MCP uses request_report for owner approval.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "Marketing report request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "report": {
+                    "type": "string"
+                  },
+                  "range": {
+                    "type": "string"
+                  },
+                  "granularity": {
+                    "type": "string"
+                  },
+                  "platforms": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "compare": {
+                    "type": "boolean"
+                  },
+                  "trend_scope": {
+                    "type": "string"
+                  },
+                  "trend_query": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/org/clients/overview": {
+      "get": {
+        "tags": [
+          "Organization"
+        ],
+        "operationId": "getClientOverview",
+        "summary": "List client workspaces",
+        "description": "Clients visible to the account with pending proposal counts and connected platforms.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
         }
       }
     }

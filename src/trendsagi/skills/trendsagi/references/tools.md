@@ -1,8 +1,11 @@
 # TrendsAGI tool reference
 
-All tools are read-only and return a JSON value in a text content block
-(`open_trend_radar` also returns it as `structuredContent` for its view). A
-tool-level failure arrives as `isError: true` with a JSON body; a protocol
+Tools return a JSON value in a text content block (`open_trend_radar` and
+action-request tools also return it as `structuredContent`). Read tools are
+read-only. Write-like tools are named `request_*` and only create a pending
+approval request with an exact preview and `approval_url`; nothing changes until
+the signed-in owner approves it at `https://app.trendsagi.com/agent-actions`.
+A tool-level failure arrives as `isError: true` with a JSON body; a protocol
 failure arrives as a JSON-RPC error. Tool names, descriptions and argument
 schemas in `tools/list` are authoritative for the connected account.
 
@@ -30,7 +33,7 @@ schemas in `tools/list` are authoritative for the connected account.
 | `open_trend_radar` | Exploring trends visually, or "which trends can I target on my ad platforms?" | all optional: `region`, `category`, `search`, `sort_by` (`velocity`, `growth`, `volume`, `timestamp`), `period` (`1h`, `24h`, `7d`, `30d`), `eligible_only` (boolean) | Opens the interactive Trend Radar (an MCP App) in hosts that support it, beside the conversation where the host has a side panel. Every host also receives the same data: up to 25 measured-volume trends with `ad_suitability`, active `regions`, `suitability_counts` and the account's `ad_platforms`. |
 | `list_ad_platforms` | Which ad platforms are connected, need reconnecting or have no campaign selected | none | Connection state only; never account, campaign or token details. Connecting is done under Integrations in the app. |
 | `preview_ad_targeting` | What one trend would add on each connected ad platform | `trend_id` (required) | A dry run: nothing is changed or saved. `status` is `ready`, `no_connected_platforms` or `paid_targeting_unavailable`. Each change lists `added` terms, `current` terms, `target_kind` and any `block_reason`. |
-| `list_targeting_proposals` | Targeting proposals waiting for approval in the app, or decided ones | `status` (`pending`, `applied`, `partially_applied`, `failed`, `dismissed`, `expired`, `all`; default `pending`) | Read-only. Approving, applying and dismissing happen only in the TrendsAGI app. |
+| `list_targeting_proposals` | Targeting proposals waiting for approval in the app, or decided ones | `status` (`pending`, `applied`, `partially_applied`, `failed`, `dismissed`, `expired`, `all`; default `pending`) | Read-only. To approve, revert or dismiss one, call `request_ad_proposal_decision`; the owner confirms in the app. |
 
 `ad_suitability` on a trend is TrendsAGI's paid-targeting classification:
 `eligible` may be targeted, `review` needs a human decision, `ineligible` is
@@ -74,13 +77,49 @@ to open the radar first; a view's tools arrive with the next message.
 | `read_data_schema` | Tables, columns, rules and example queries for `execute_sql` | none | Call once per task, before writing SQL. |
 | `execute_sql` | Filtering, joins, aggregation, counts, hourly series | `query` (one read-only `SELECT` or `WITH ... SELECT`, max 10,000 chars), `max_rows` (1-200 over MCP; default 50) | Results stop at `max_rows` and may be marked truncated. Use SQL instead of chaining narrow tools for comparisons. |
 
+## Paid media, reporting and clients
+
+| Tool | Use it for | Key arguments | Notes |
+| --- | --- | --- | --- |
+| `get_paid_media_overview` | Paid media overview | `window_days`, `client_id` | Plan-gated `paid_media_access`. |
+| `list_paid_media_campaigns` | Campaign table | `from_date`, `to_date`, `platform`, `client_id` | Plan-gated `campaign_view_access`; missing metrics are null, never zero. |
+| `get_paid_media_campaign` | Campaign daily series, ad groups and ads | `platform`, `campaign_id`, `account_id`, `from_date`, `to_date`, `client_id` | Plan-gated `campaign_view_access`. |
+| `get_paid_media_guardrails` / `get_paid_media_targets` | Profit guardrails and saved targets | `window_days`, `level`, `platform`, `client_id` | Plan-gated `profit_guardrails_access`; CPA/ROAS intervals are bounds, not guarantees. |
+| `list_paid_media_alerts` / `get_paid_media_fatigue` | Anomaly and creative-fatigue signals | `status`, `severity`, `platform`, `limit`, `level`, `window_days`, `client_id` | Plan-gated `spend_radar_access`. |
+| `list_paid_media_retros` / `get_paid_media_retro` | Weekly paid-media retros | `weeks`, `week_start` | Plan-gated `spend_retro_access`. |
+| `list_trend_spend` | Trend-versus-spend matching | `trend_id`, `platform`, `client_id` | Plan-gated `trend_spend_radar_access`. |
+| `get_creative_matrix` / `get_next_creative_test` | Creative matrix and next test | none | Plan-gated `creative_matrix_access`. |
+| `list_report_sources`, `list_saved_reports`, `get_saved_report` | Reporting sources and saved reports | `report_id` | Plan-gated `reporting_access`. |
+| `list_clients` | Agency client workspaces | none | Pass a returned `client_id` to client-scoped tools. |
+| `list_agent_actions`, `get_agent_action` | Approval queue status, preview and result | `status`, `limit`, `action_id` | Read requests created by hosted `request_*` tools or `create_agent_action`. |
+
+## Action requests (approval queue)
+
+`request_*` creates a pending action with a preview and `approval_url`. Nothing
+changes until the signed-in owner approves it in TrendsAGI; always show the URL,
+summarize the exact preview, and poll `get_agent_action` after approval. Each
+request expires after 48 hours.
+
+| Tool | Action requested |
+| --- | --- |
+| `request_watchlist_add`, `request_watchlist_remove` | Add/remove a watchlist stream with alert settings. |
+| `request_watchlist_rule_create/update/delete` | Create, change or delete a conditional watchlist rule. |
+| `request_notification_preferences` | Change one notification preference. |
+| `request_onboarding_complete` | Save feed focus and mark onboarding complete (no trial or plan change). |
+| `request_report` | Run one ready-made marketing/trend/MMM report (uses the daily report allowance). |
+| `request_ad_selection`, `request_ad_auto_apply` | Change the connected ad account/campaign selection, or request standing automatic targeting on that exact scope. |
+| `request_ad_sync` | Queue an immediate ad-data sync. |
+| `request_ad_apply_targeting`, `request_ad_proposal_decision` | Apply trend targeting to an exact ad scope, or approve/revert/dismiss a targeting proposal. |
+| `request_targeting_keyword_add/remove/propose` | Save/remove a targeting keyword or build keyword proposals. |
+| `request_paid_media_target`, `request_paid_media_alert_acknowledge` | Save CPA/ROAS guardrail targets or acknowledge a spend-radar alert. |
+
 ## Capability checks & workspace assistant
 
 | Tool | Use it for | Key arguments | Notes |
 | --- | --- | --- | --- |
 | `ask_workspace` | Ask the workspace AI assistant about filtered trends (region + category + topic), connected integrations, or workspace setup | `question` (required), `context` (optional) | Runs read-only on the hosted server and when the local SDK has `allow_writes=False`. Never exposes raw credentials. |
-| `list_integrations` | Plan availability and connection status across ad platforms, Slack, Shopify, and Meta CAPI | none | Returns sanitized connection state only; never tokens or account IDs. |
-| `find_capability` | A task no other tool covers: alerts, exports, connecting an ad account, in-app settings | `goal` (a few words, max 200 chars) | Returns the tools that cover the task, or the page in the TrendsAGI app where the user does it. |
+| `list_integrations` | Plan availability and connection status across ad platforms, Slack, and Meta CAPI | none | Returns sanitized connection state only; never tokens or account IDs. |
+| `find_capability` | A task no other tool covers: alerts, reports, CSV ad-report exports, connecting an ad account, in-app settings | `goal` (a few words, max 200 chars) | Returns the tools that cover the task, or the page in the TrendsAGI app where the user does it. |
 
 ## Return shapes
 
@@ -120,6 +159,6 @@ The tools below exist only in the local Python SDK when `allow_writes=True` is p
 
 - **Watchlist, recommendations & credits:** `add_to_watchlist`, `delete_from_watchlist`, `toggle_watchlist_rule`, `update_recommendation`, `enrich_trend`, `check_product_search_volume`, `deep_dive_product`, `run_social_evidence`, `create_social_evidence_checkout`.
 - **Integrations & webhooks:** `get_integration_connect_url`, `update_ad_platform_mode`, `sync_ad_platform`, `connect_meta_capi`, `configure_slack_channel`, `disconnect_slack`, `create_webhook`, `test_webhook`, `delete_webhook`.
-- **Targeting, notifications & guardrails:** `add_targeting_keyword`, `propose_keyword_targeting`, `update_notification_preferences`, `set_paid_media_targets`, `acknowledge_paid_media_alert`.
+- **Targeting, notifications, guardrails & approvals:** `add_targeting_keyword`, `propose_keyword_targeting`, `update_notification_preferences`, `set_paid_media_targets`, `acknowledge_paid_media_alert`, `create_agent_action` (creates a pending request; the owner approves it in the app).
 
 Autonomous proposal approvals, API key creation/revocation, account deletion, and organization invites are intentionally never exposed as MCP tools.

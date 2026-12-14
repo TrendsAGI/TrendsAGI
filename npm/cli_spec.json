@@ -1,6 +1,6 @@
 {
   "spec_version": 1,
-  "description": "TrendsAGI command line: trending topics with measured volume, velocity and growth, AI insights, recommendations, crisis events, your watchlist, read-only SQL, webhooks, exports and ads integrations.",
+  "description": "TrendsAGI command line: trending topics with measured volume, velocity and growth, AI insights, recommendations, crisis events, your watchlist, read-only SQL, webhooks, paid-media reads, reporting, agent action approvals and ads integrations.",
   "api_keys_url": "https://app.trendsagi.com/profile?tab=api",
   "docs_url": "https://trendsagi.com/api-docs/integrations/cli",
   "commands": [
@@ -9,8 +9,16 @@
       "handler": "login",
       "help": "Sign in from this terminal: approve a short code in the browser, or save an API key.",
       "options": [
-        {"flag": "with-token", "type": "flag", "help": "Read an API key from standard input instead of the browser sign-in."},
-        {"flag": "no-browser", "type": "flag", "help": "Print the sign-in URL instead of opening a browser."}
+        {
+          "flag": "with-token",
+          "type": "flag",
+          "help": "Read an API key from standard input instead of the browser sign-in."
+        },
+        {
+          "flag": "no-browser",
+          "type": "flag",
+          "help": "Print the sign-in URL instead of opening a browser."
+        }
       ]
     },
     {
@@ -28,10 +36,32 @@
       "help": "Ask TrendsAGI anything about live trends (filtered by region or category), integrations, or workspace setup.",
       "method": "POST",
       "path": "/api/assistant/ask",
-      "args": [{"name": "question", "in": "body", "stdin": true, "help": "Question to ask TrendsAGI, or - to read it from standard input."}],
+      "args": [
+        {
+          "name": "question",
+          "in": "body",
+          "stdin": true,
+          "help": "Question to ask TrendsAGI, or - to read it from standard input."
+        }
+      ],
       "options": [
-        {"flag": "surface", "default": "cli", "choices": ["cli", "mcp", "web", "ios"], "help": "Request surface (default cli)."},
-        {"flag": "read-only", "param": "read_only", "type": "flag", "help": "Run read-only without workspace mutations."}
+        {
+          "flag": "surface",
+          "default": "cli",
+          "choices": [
+            "cli",
+            "mcp",
+            "web",
+            "ios"
+          ],
+          "help": "Request surface (default cli)."
+        },
+        {
+          "flag": "read-only",
+          "param": "read_only",
+          "type": "flag",
+          "help": "Run read-only without workspace mutations."
+        }
       ]
     },
     {
@@ -40,50 +70,158 @@
       "commands": [
         {
           "name": "list",
-          "aliases": ["ls"],
+          "aliases": [
+            "ls"
+          ],
           "help": "List trending topics.",
           "method": "GET",
           "path": "/api/trends",
           "options": [
-            {"flag": "search", "help": "Only trends whose name matches this phrase."},
-            {"flag": "category", "help": "Only trends in this category (see 'trends categories')."},
-            {"flag": "region", "help": "Only trends active in this region (ISO-2 code or name; see 'trends regions')."},
-            {"flag": "sort", "param": "sort_by", "default": "volume", "choices": ["volume", "velocity", "growth", "timestamp", "category", "name"], "help": "Sort field."},
-            {"flag": "order", "param": "sort_dir", "choices": ["desc", "asc"], "help": "Sort direction (default desc)."},
-            {"flag": "period", "choices": ["1h", "4h", "24h", "7d", "30d", "90d", "all"], "help": "Only trends seen in this window."},
-            {"flag": "min-snapshots", "type": "int", "help": "Only trends with at least this many readings."},
-            {"flag": "has-volume", "type": "flag", "help": "Only trends with a measured volume."},
-            {"flag": "watchlist", "param": "for_user_interests", "type": "flag", "help": "Only trends that match your watchlist."},
-            {"flag": "limit", "type": "int", "default": 20, "help": "Rows to return, 1-1000."},
-            {"flag": "offset", "type": "int", "help": "Rows to skip."}
+            {
+              "flag": "search",
+              "help": "Only trends whose name matches this phrase."
+            },
+            {
+              "flag": "category",
+              "help": "Only trends in this category (see 'trends categories')."
+            },
+            {
+              "flag": "region",
+              "help": "Only trends active in this region (ISO-2 code or name; see 'trends regions')."
+            },
+            {
+              "flag": "sort",
+              "param": "sort_by",
+              "default": "volume",
+              "choices": [
+                "volume",
+                "velocity",
+                "growth",
+                "timestamp",
+                "category",
+                "name"
+              ],
+              "help": "Sort field."
+            },
+            {
+              "flag": "order",
+              "param": "sort_dir",
+              "choices": [
+                "desc",
+                "asc"
+              ],
+              "help": "Sort direction (default desc)."
+            },
+            {
+              "flag": "period",
+              "choices": [
+                "1h",
+                "4h",
+                "24h",
+                "7d",
+                "30d",
+                "90d",
+                "all"
+              ],
+              "help": "Only trends seen in this window."
+            },
+            {
+              "flag": "min-snapshots",
+              "type": "int",
+              "help": "Only trends with at least this many readings."
+            },
+            {
+              "flag": "has-volume",
+              "type": "flag",
+              "help": "Only trends with a measured volume."
+            },
+            {
+              "flag": "watchlist",
+              "param": "for_user_interests",
+              "type": "flag",
+              "help": "Only trends that match your watchlist."
+            },
+            {
+              "flag": "limit",
+              "type": "int",
+              "default": 20,
+              "help": "Rows to return, 1-1000."
+            },
+            {
+              "flag": "offset",
+              "type": "int",
+              "help": "Rows to skip."
+            }
           ],
-          "table": {"rows": "trends", "columns": ["id", "name", "category", "region", "volume", "growth", "average_velocity", "overall_trend"]}
+          "table": {
+            "rows": "trends",
+            "columns": [
+              "id",
+              "name",
+              "category",
+              "region",
+              "volume",
+              "growth",
+              "average_velocity",
+              "overall_trend"
+            ]
+          }
         },
         {
           "name": "get",
           "help": "Show one trend.",
           "method": "GET",
           "path": "/api/trends/{trend_id}",
-          "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
-          "table": {"kind": "object"}
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            }
+          ],
+          "table": {
+            "kind": "object"
+          }
         },
         {
           "name": "analytics",
           "help": "Show a trend's readings over time.",
           "method": "GET",
           "path": "/api/trends/{trend_id}/analytics",
-          "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
-          "options": [
-            {"flag": "period", "help": "History window, e.g. 24h, 7d, 30d, 90d (plan dependent; default 7d)."}
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            }
           ],
-          "table": {"rows": "data", "columns": ["timestamp", "volume", "velocity"]}
+          "options": [
+            {
+              "flag": "period",
+              "help": "History window, e.g. 24h, 7d, 30d, 90d (plan dependent; default 7d)."
+            }
+          ],
+          "table": {
+            "rows": "data",
+            "columns": [
+              "timestamp",
+              "volume",
+              "velocity"
+            ]
+          }
         },
         {
           "name": "categories",
           "help": "List trend categories.",
           "method": "GET",
           "path": "/api/trends/categories",
-          "table": {"rows": "categories", "columns": ["name", "trend_count"]}
+          "table": {
+            "rows": "categories",
+            "columns": [
+              "name",
+              "trend_count"
+            ]
+          }
         },
         {
           "name": "regions",
@@ -91,25 +229,62 @@
           "method": "GET",
           "path": "/api/trends/regions",
           "options": [
-            {"flag": "period", "choices": ["1h", "4h", "24h", "7d", "30d", "all"], "help": "Lookback window (bounded by active-region freshness)."},
-            {"flag": "category", "help": "Only count active trends in this category."}
+            {
+              "flag": "period",
+              "choices": [
+                "1h",
+                "4h",
+                "24h",
+                "7d",
+                "30d",
+                "all"
+              ],
+              "help": "Lookback window (bounded by active-region freshness)."
+            },
+            {
+              "flag": "category",
+              "help": "Only count active trends in this category."
+            }
           ],
-          "table": {"rows": "regions", "columns": ["code", "name", "trend_count", "last_seen_at"]}
+          "table": {
+            "rows": "regions",
+            "columns": [
+              "code",
+              "name",
+              "trend_count",
+              "last_seen_at"
+            ]
+          }
         },
         {
           "name": "autocomplete",
           "help": "Suggest trend names that start with a phrase.",
           "method": "GET",
           "path": "/api/trends/autocomplete",
-          "args": [{"name": "query", "param": "q", "in": "query", "help": "Phrase to complete."}]
+          "args": [
+            {
+              "name": "query",
+              "param": "q",
+              "in": "query",
+              "help": "Phrase to complete."
+            }
+          ]
         },
         {
           "name": "dossier",
           "help": "Show the source-backed dossier for a trend.",
           "method": "GET",
           "path": "/api/trends/{trend_id}/dossier",
-          "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
-          "table": {"kind": "object"}
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            }
+          ],
+          "table": {
+            "kind": "object"
+          }
         },
         {
           "name": "discoveries",
@@ -117,50 +292,148 @@
           "method": "GET",
           "path": "/api/trends/discoveries",
           "options": [
-            {"flag": "limit", "type": "int", "default": 50, "help": "Rows to return, 1-200."}
+            {
+              "flag": "limit",
+              "type": "int",
+              "default": 50,
+              "help": "Rows to return, 1-200."
+            }
           ],
-          "table": {"rows": "discoveries", "columns": ["label", "rank", "source", "region", "matched_trend_id"]}
+          "table": {
+            "rows": "discoveries",
+            "columns": [
+              "label",
+              "rank",
+              "source",
+              "region",
+              "matched_trend_id"
+            ]
+          }
         },
         {
           "name": "enrich",
           "help": "Run an on-demand Deep Dive (search demand, ads or creators). Can reserve credits.",
           "method": "POST",
           "path": "/api/trends/{trend_id}/enrich",
-          "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            }
+          ],
           "options": [
-            {"flag": "module", "param": "modules", "type": "list", "metavar": "A,B", "help": "Modules to build: search_demand,ads,creators."},
-            {"flag": "region", "default": "US", "help": "Two-letter market code."},
-            {"flag": "force", "type": "flag", "help": "Rebuild a cached module."},
-            {"flag": "request-id", "param": "request_id", "help": "Idempotency key for the credit reservation."}
+            {
+              "flag": "module",
+              "param": "modules",
+              "type": "list",
+              "metavar": "A,B",
+              "help": "Modules to build: search_demand,ads,creators."
+            },
+            {
+              "flag": "region",
+              "default": "US",
+              "help": "Two-letter market code."
+            },
+            {
+              "flag": "force",
+              "type": "flag",
+              "help": "Rebuild a cached module."
+            },
+            {
+              "flag": "request-id",
+              "param": "request_id",
+              "help": "Idempotency key for the credit reservation."
+            }
           ],
           "confirm": "Run a Deep Dive for trend {trend_id}? It can reserve credits.",
-          "table": {"kind": "object"}
+          "table": {
+            "kind": "object"
+          }
         },
         {
           "name": "search-demand",
           "help": "Show the stored relative search-interest series and related queries.",
           "method": "GET",
           "path": "/api/trends/{trend_id}/search-demand",
-          "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
-          "options": [{"flag": "geo", "default": "US", "help": "Two-letter market code."}],
-          "table": {"rows": "series", "columns": ["captured_at", "interest"]}
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            }
+          ],
+          "options": [
+            {
+              "flag": "geo",
+              "default": "US",
+              "help": "Two-letter market code."
+            }
+          ],
+          "table": {
+            "rows": "series",
+            "columns": [
+              "captured_at",
+              "interest"
+            ]
+          }
         },
         {
           "name": "brand-momentum",
           "help": "Show the brands visible in a trend's coverage and their movement.",
           "method": "GET",
           "path": "/api/trends/{trend_id}/brand-momentum",
-          "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
-          "options": [{"flag": "window", "choices": ["24h", "7d", "30d"], "default": "7d", "help": "Comparison window."}],
-          "table": {"rows": "brands", "columns": ["name", "mentions", "share", "sentiment", "delta"]}
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            }
+          ],
+          "options": [
+            {
+              "flag": "window",
+              "choices": [
+                "24h",
+                "7d",
+                "30d"
+              ],
+              "default": "7d",
+              "help": "Comparison window."
+            }
+          ],
+          "table": {
+            "rows": "brands",
+            "columns": [
+              "name",
+              "mentions",
+              "share",
+              "sentiment",
+              "delta"
+            ]
+          }
         },
         {
           "name": "creators",
           "help": "List the accounts posting most about a trend.",
           "method": "GET",
           "path": "/api/trends/{trend_id}/creators",
-          "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
-          "table": {"rows": "creators", "columns": ["screen_name", "followers_count", "posts", "profile_url"]}
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            }
+          ],
+          "table": {
+            "rows": "creators",
+            "columns": [
+              "screen_name",
+              "followers_count",
+              "posts",
+              "profile_url"
+            ]
+          }
         },
         {
           "name": "ask",
@@ -168,10 +441,20 @@
           "method": "POST",
           "path": "/api/trends/{trend_id}/ask",
           "args": [
-            {"name": "trend_id", "type": "int", "help": "Trend ID."},
-            {"name": "question", "in": "body", "help": "Question about the trend."}
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            },
+            {
+              "name": "question",
+              "in": "body",
+              "help": "Question about the trend."
+            }
           ],
-          "table": {"kind": "object"}
+          "table": {
+            "kind": "object"
+          }
         },
         {
           "name": "social-evidence",
@@ -182,23 +465,57 @@
               "help": "Show the stored Social Evidence report (free).",
               "method": "GET",
               "path": "/api/trends/{trend_id}/social-evidence",
-              "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
-              "table": {"kind": "object"}
+              "args": [
+                {
+                  "name": "trend_id",
+                  "type": "int",
+                  "help": "Trend ID."
+                }
+              ],
+              "table": {
+                "kind": "object"
+              }
             },
             {
               "name": "run",
               "help": "Run or refresh Social Evidence (reserves one credit).",
               "method": "POST",
               "path": "/api/trends/{trend_id}/social-evidence",
-              "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
+              "args": [
+                {
+                  "name": "trend_id",
+                  "type": "int",
+                  "help": "Trend ID."
+                }
+              ],
               "options": [
-                {"flag": "module", "param": "modules", "type": "list", "metavar": "A,B", "help": "Modules: posts,transcripts,creators,comments,ads,sponsors,hashtags,mentions."},
-                {"flag": "region", "default": "US", "help": "Two-letter market code."},
-                {"flag": "force", "type": "flag", "help": "Rebuild the report."},
-                {"flag": "request-id", "param": "request_id", "help": "Idempotency key for the credit reservation."}
+                {
+                  "flag": "module",
+                  "param": "modules",
+                  "type": "list",
+                  "metavar": "A,B",
+                  "help": "Modules: posts,transcripts,creators,comments,ads,sponsors,hashtags,mentions."
+                },
+                {
+                  "flag": "region",
+                  "default": "US",
+                  "help": "Two-letter market code."
+                },
+                {
+                  "flag": "force",
+                  "type": "flag",
+                  "help": "Rebuild the report."
+                },
+                {
+                  "flag": "request-id",
+                  "param": "request_id",
+                  "help": "Idempotency key for the credit reservation."
+                }
               ],
               "confirm": "Run Social Evidence for trend {trend_id}? It reserves one credit.",
-              "table": {"kind": "object"}
+              "table": {
+                "kind": "object"
+              }
             }
           ]
         }
@@ -210,50 +527,160 @@
       "commands": [
         {
           "name": "list",
-          "aliases": ["ls"],
+          "aliases": [
+            "ls"
+          ],
           "help": "List tracked products and software launches.",
           "method": "GET",
           "path": "/api/products",
           "options": [
-            {"flag": "q", "help": "Filter by product name, brand, or description."},
-            {"flag": "geo", "help": "Two-letter market code (e.g. US, GB)."},
-            {"flag": "category", "help": "Filter by category."},
-            {"flag": "type", "param": "product_type", "choices": ["physical", "software"], "help": "Product type."},
-            {"flag": "marketplace", "help": "Marketplace filter (e.g. amazon, shopify, tiktok_shop)."},
-            {"flag": "source", "choices": ["tiktok", "dossier", "launch", "multi"], "help": "Discovery source."},
-            {"flag": "lifecycle", "choices": ["breakout", "sustained", "viral_spike", "emerging", "fading"], "help": "Lifecycle stage."},
-            {"flag": "sort", "choices": ["score", "views", "velocity", "mentions", "search_volume", "newest"], "default": "score", "help": "Sort order."},
-            {"flag": "limit", "type": "int", "default": 24, "help": "Rows to return, 1-100."},
-            {"flag": "offset", "type": "int", "help": "Rows to skip."}
+            {
+              "flag": "q",
+              "help": "Filter by product name, brand, or description."
+            },
+            {
+              "flag": "geo",
+              "help": "Two-letter market code (e.g. US, GB)."
+            },
+            {
+              "flag": "category",
+              "help": "Filter by category."
+            },
+            {
+              "flag": "type",
+              "param": "product_type",
+              "choices": [
+                "physical",
+                "software"
+              ],
+              "help": "Product type."
+            },
+            {
+              "flag": "marketplace",
+              "help": "Marketplace filter (e.g. amazon, tiktok_shop, direct)."
+            },
+            {
+              "flag": "source",
+              "choices": [
+                "tiktok",
+                "dossier",
+                "launch",
+                "multi"
+              ],
+              "help": "Discovery source."
+            },
+            {
+              "flag": "lifecycle",
+              "choices": [
+                "breakout",
+                "sustained",
+                "viral_spike",
+                "emerging",
+                "fading"
+              ],
+              "help": "Lifecycle stage."
+            },
+            {
+              "flag": "sort",
+              "choices": [
+                "score",
+                "views",
+                "velocity",
+                "mentions",
+                "search_volume",
+                "newest"
+              ],
+              "default": "score",
+              "help": "Sort order."
+            },
+            {
+              "flag": "limit",
+              "type": "int",
+              "default": 24,
+              "help": "Rows to return, 1-100."
+            },
+            {
+              "flag": "offset",
+              "type": "int",
+              "help": "Rows to skip."
+            }
           ],
-          "table": {"rows": "products", "columns": ["id", "name", "category", "product_type", "lifecycle", "trend_score", "search_volume", "tiktok_total_views"]}
+          "table": {
+            "rows": "products",
+            "columns": [
+              "id",
+              "name",
+              "category",
+              "product_type",
+              "lifecycle",
+              "trend_score",
+              "search_volume",
+              "tiktok_total_views"
+            ]
+          }
         },
         {
           "name": "get",
           "help": "Show full details, search interest, ad evidence, and videos for one product.",
           "method": "GET",
           "path": "/api/products/{product_id}",
-          "args": [{"name": "product_id", "type": "int", "help": "Product ID (see 'products list')."}],
-          "table": {"kind": "object"}
+          "args": [
+            {
+              "name": "product_id",
+              "type": "int",
+              "help": "Product ID (see 'products list')."
+            }
+          ],
+          "table": {
+            "kind": "object"
+          }
         },
         {
           "name": "search-volume",
           "help": "Fetch 30-day cached or live Google Search Volume, CPC, and 12-month history for a product.",
           "method": "POST",
           "path": "/api/products/{product_id}/search-volume",
-          "args": [{"name": "product_id", "type": "int", "help": "Product ID."}],
-          "options": [{"flag": "geo", "default": "US", "help": "Two-letter market code."}],
-          "table": {"kind": "object"}
+          "args": [
+            {
+              "name": "product_id",
+              "type": "int",
+              "help": "Product ID."
+            }
+          ],
+          "options": [
+            {
+              "flag": "geo",
+              "default": "US",
+              "help": "Two-letter market code."
+            }
+          ],
+          "table": {
+            "kind": "object"
+          }
         },
         {
           "name": "deep-dive",
           "help": "Run a credit-backed Deep Dive for a product (reserves 1 credit; refunded on zero data).",
           "method": "POST",
           "path": "/api/products/{product_id}/deep-dive",
-          "args": [{"name": "product_id", "type": "int", "help": "Product ID."}],
-          "options": [{"flag": "geo", "default": "US", "help": "Two-letter market code."}],
+          "args": [
+            {
+              "name": "product_id",
+              "type": "int",
+              "help": "Product ID."
+            }
+          ],
+          "options": [
+            {
+              "flag": "geo",
+              "default": "US",
+              "help": "Two-letter market code."
+            }
+          ],
           "confirm": "Run a Deep Dive for product {product_id}? It reserves 1 credit (refunded if zero data is found).",
-          "table": {"kind": "object"}
+          "table": {
+            "kind": "object"
+          }
         }
       ]
     },
@@ -266,27 +693,47 @@
           "help": "Show the Deep Dive & AI credit balance.",
           "method": "GET",
           "path": "/api/user/credits",
-          "table": {"kind": "object"}
+          "table": {
+            "kind": "object"
+          }
         },
         {
           "name": "social-evidence",
           "help": "Show the Social Evidence credit balance.",
           "method": "GET",
           "path": "/api/user/social-evidence-credits",
-          "table": {"kind": "object"}
+          "table": {
+            "kind": "object"
+          }
         },
         {
           "name": "buy-social-evidence",
           "help": "Create a Stripe Checkout session for a Social Evidence pack.",
           "method": "POST",
           "path": "/api/billing/social-evidence/checkout",
-          "args": [{"name": "pack_id", "in": "body", "help": "Pack ID from 'credits social-evidence'."}],
+          "args": [
+            {
+              "name": "pack_id",
+              "in": "body",
+              "help": "Pack ID from 'credits social-evidence'."
+            }
+          ],
           "options": [
-            {"flag": "success-url", "param": "success_url", "help": "Return URL after payment."},
-            {"flag": "cancel-url", "param": "cancel_url", "help": "Return URL after cancellation."}
+            {
+              "flag": "success-url",
+              "param": "success_url",
+              "help": "Return URL after payment."
+            },
+            {
+              "flag": "cancel-url",
+              "param": "cancel_url",
+              "help": "Return URL after cancellation."
+            }
           ],
           "confirm": "Create a checkout session for pack {pack_id}?",
-          "table": {"kind": "object"}
+          "table": {
+            "kind": "object"
+          }
         }
       ]
     },
@@ -299,7 +746,13 @@
           "help": "Show the cached AI insights for a trend.",
           "method": "GET",
           "path": "/api/trends/{trend_id}/ai-insights",
-          "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}]
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            }
+          ]
         },
         {
           "name": "generate",
@@ -307,11 +760,32 @@
           "method": "POST",
           "path": "/api/trends/{trend_id}/ai-insights/generate",
           "handler": "insights_generate",
-          "args": [{"name": "trend_id", "type": "int", "help": "Trend ID."}],
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "help": "Trend ID."
+            }
+          ],
           "options": [
-            {"flag": "force-refresh", "type": "flag", "help": "Rebuild insights that are already cached."},
-            {"flag": "wait", "type": "flag", "local": true, "help": "Wait for the task to finish, then print the insights."},
-            {"flag": "timeout", "type": "int", "local": true, "default": 180, "help": "Seconds to wait with --wait."}
+            {
+              "flag": "force-refresh",
+              "type": "flag",
+              "help": "Rebuild insights that are already cached."
+            },
+            {
+              "flag": "wait",
+              "type": "flag",
+              "local": true,
+              "help": "Wait for the task to finish, then print the insights."
+            },
+            {
+              "flag": "timeout",
+              "type": "int",
+              "local": true,
+              "default": 180,
+              "help": "Seconds to wait with --wait."
+            }
           ]
         },
         {
@@ -319,46 +793,159 @@
           "help": "Show the status of an insight generation task.",
           "method": "GET",
           "path": "/api/trends/ai-insights/status/{task_id}",
-          "args": [{"name": "task_id", "help": "Task ID returned by 'insights generate'."}]
+          "args": [
+            {
+              "name": "task_id",
+              "help": "Task ID returned by 'insights generate'."
+            }
+          ]
         },
         {
           "name": "search",
           "help": "Search trends by the content of their AI insights.",
           "method": "GET",
           "path": "/api/insights/search",
-          "args": [{"name": "query", "param": "q", "in": "query", "optional": true, "help": "Free text across names, categories and insight content."}],
-          "options": [
-            {"flag": "theme", "param": "keyThemeContains", "help": "Key theme contains this phrase."},
-            {"flag": "sentiment", "param": "sentimentCategory", "help": "Sentiment, e.g. positive or negative."},
-            {"flag": "audience", "param": "audienceKeyword", "help": "Target audience contains this phrase."},
-            {"flag": "limit", "type": "int", "help": "Rows to return, 1-100 (default 20)."}
+          "args": [
+            {
+              "name": "query",
+              "param": "q",
+              "in": "query",
+              "optional": true,
+              "help": "Free text across names, categories and insight content."
+            }
           ],
-          "table": {"rows": "results", "columns": ["trend_id", "id", "name", "trend_name", "category", "sentiment_category", "key_theme"]}
+          "options": [
+            {
+              "flag": "theme",
+              "param": "keyThemeContains",
+              "help": "Key theme contains this phrase."
+            },
+            {
+              "flag": "sentiment",
+              "param": "sentimentCategory",
+              "help": "Sentiment, e.g. positive or negative."
+            },
+            {
+              "flag": "audience",
+              "param": "audienceKeyword",
+              "help": "Target audience contains this phrase."
+            },
+            {
+              "flag": "limit",
+              "type": "int",
+              "help": "Rows to return, 1-100 (default 20)."
+            }
+          ],
+          "table": {
+            "rows": "results",
+            "columns": [
+              "trend_id",
+              "id",
+              "name",
+              "trend_name",
+              "category",
+              "sentiment_category",
+              "key_theme"
+            ]
+          }
         }
       ]
     },
     {
       "name": "recommendations",
-      "aliases": ["recs"],
+      "aliases": [
+        "recs"
+      ],
       "help": "Prioritised, evidence-backed recommendations.",
       "commands": [
         {
           "name": "list",
-          "aliases": ["ls"],
+          "aliases": [
+            "ls"
+          ],
           "help": "List recommendations. Confidence measures how complete the evidence is, not the chance an action succeeds.",
           "method": "GET",
           "path": "/api/intelligence/recommendations",
           "options": [
-            {"flag": "status", "choices": ["new", "viewed", "actioned", "dismissed", "all"], "help": "Workflow status (default new)."},
-            {"flag": "priority", "choices": ["critical", "high", "medium", "low", "all"], "help": "Priority."},
-            {"flag": "type", "choices": ["pr_response", "content_idea", "marketing_angle", "seo_optimization", "influencer_collab", "product_improvement", "crm_strategy", "monitoring", "other", "all"], "help": "Recommendation type."},
-            {"flag": "trend", "param": "sourceTrendQ", "help": "Source trend name contains this phrase."},
-            {"flag": "watchlist", "param": "match_user_interests", "type": "flag", "help": "Only recommendations that match your watchlist."},
-            {"flag": "sort", "choices": ["priority", "newest"], "help": "Sort order (default priority)."},
-            {"flag": "limit", "type": "int", "help": "Rows to return, 1-100 (default 10)."},
-            {"flag": "offset", "type": "int", "help": "Rows to skip."}
+            {
+              "flag": "status",
+              "choices": [
+                "new",
+                "viewed",
+                "actioned",
+                "dismissed",
+                "all"
+              ],
+              "help": "Workflow status (default new)."
+            },
+            {
+              "flag": "priority",
+              "choices": [
+                "critical",
+                "high",
+                "medium",
+                "low",
+                "all"
+              ],
+              "help": "Priority."
+            },
+            {
+              "flag": "type",
+              "choices": [
+                "pr_response",
+                "content_idea",
+                "marketing_angle",
+                "seo_optimization",
+                "influencer_collab",
+                "product_improvement",
+                "crm_strategy",
+                "monitoring",
+                "other",
+                "all"
+              ],
+              "help": "Recommendation type."
+            },
+            {
+              "flag": "trend",
+              "param": "sourceTrendQ",
+              "help": "Source trend name contains this phrase."
+            },
+            {
+              "flag": "watchlist",
+              "param": "match_user_interests",
+              "type": "flag",
+              "help": "Only recommendations that match your watchlist."
+            },
+            {
+              "flag": "sort",
+              "choices": [
+                "priority",
+                "newest"
+              ],
+              "help": "Sort order (default priority)."
+            },
+            {
+              "flag": "limit",
+              "type": "int",
+              "help": "Rows to return, 1-100 (default 10)."
+            },
+            {
+              "flag": "offset",
+              "type": "int",
+              "help": "Rows to skip."
+            }
           ],
-          "table": {"rows": "recommendations", "columns": ["id", "priority", "status", "type", "title", "source_trend_name"]}
+          "table": {
+            "rows": "recommendations",
+            "columns": [
+              "id",
+              "priority",
+              "status",
+              "type",
+              "title",
+              "source_trend_name"
+            ]
+          }
         },
         {
           "name": "action",
@@ -366,8 +953,22 @@
           "method": "POST",
           "path": "/api/intelligence/recommendations/{recommendation_id}/action",
           "args": [
-            {"name": "recommendation_id", "type": "int", "help": "Recommendation ID."},
-            {"name": "action", "in": "body", "choices": ["new", "viewed", "actioned", "dismissed"], "help": "New status."}
+            {
+              "name": "recommendation_id",
+              "type": "int",
+              "help": "Recommendation ID."
+            },
+            {
+              "name": "action",
+              "in": "body",
+              "choices": [
+                "new",
+                "viewed",
+                "actioned",
+                "dismissed"
+              ],
+              "help": "New status."
+            }
           ]
         },
         {
@@ -376,8 +977,16 @@
           "method": "POST",
           "path": "/api/intelligence/recommendations/{recommendation_id}/action",
           "args": [
-            {"name": "recommendation_id", "type": "int", "help": "Recommendation ID."},
-            {"name": "feedback", "in": "body", "help": "Your feedback."}
+            {
+              "name": "recommendation_id",
+              "type": "int",
+              "help": "Recommendation ID."
+            },
+            {
+              "name": "feedback",
+              "in": "body",
+              "help": "Your feedback."
+            }
           ]
         }
       ]
@@ -388,21 +997,63 @@
       "commands": [
         {
           "name": "list",
-          "aliases": ["ls"],
+          "aliases": [
+            "ls"
+          ],
           "help": "List crisis events.",
           "method": "GET",
           "path": "/api/intelligence/crisis-events",
           "options": [
-            {"flag": "status", "help": "Event status, e.g. active, acknowledged or archived."},
-            {"flag": "severity", "help": "Severity, e.g. low, medium, high or critical."},
-            {"flag": "keyword", "help": "Title or keyword contains this phrase."},
-            {"flag": "range", "param": "timeRange", "help": "Time window, e.g. 24h (default), 7d, 30d."},
-            {"flag": "start", "param": "startDate", "metavar": "DATE", "help": "Start date (YYYY-MM-DD)."},
-            {"flag": "end", "param": "endDate", "metavar": "DATE", "help": "End date (YYYY-MM-DD)."},
-            {"flag": "limit", "type": "int", "help": "Rows to return (default 10)."},
-            {"flag": "offset", "type": "int", "help": "Rows to skip."}
+            {
+              "flag": "status",
+              "help": "Event status, e.g. active, acknowledged or archived."
+            },
+            {
+              "flag": "severity",
+              "help": "Severity, e.g. low, medium, high or critical."
+            },
+            {
+              "flag": "keyword",
+              "help": "Title or keyword contains this phrase."
+            },
+            {
+              "flag": "range",
+              "param": "timeRange",
+              "help": "Time window, e.g. 24h (default), 7d, 30d."
+            },
+            {
+              "flag": "start",
+              "param": "startDate",
+              "metavar": "DATE",
+              "help": "Start date (YYYY-MM-DD)."
+            },
+            {
+              "flag": "end",
+              "param": "endDate",
+              "metavar": "DATE",
+              "help": "End date (YYYY-MM-DD)."
+            },
+            {
+              "flag": "limit",
+              "type": "int",
+              "help": "Rows to return (default 10)."
+            },
+            {
+              "flag": "offset",
+              "type": "int",
+              "help": "Rows to skip."
+            }
           ],
-          "table": {"rows": "events", "columns": ["id", "severity", "status", "title", "detected_at"]}
+          "table": {
+            "rows": "events",
+            "columns": [
+              "id",
+              "severity",
+              "status",
+              "title",
+              "detected_at"
+            ]
+          }
         },
         {
           "name": "action",
@@ -410,8 +1061,21 @@
           "method": "POST",
           "path": "/api/intelligence/crisis-events/{event_id}/action",
           "args": [
-            {"name": "event_id", "type": "int", "help": "Crisis event ID."},
-            {"name": "action", "in": "body", "choices": ["acknowledge", "archive", "reopen"], "help": "What to do."}
+            {
+              "name": "event_id",
+              "type": "int",
+              "help": "Crisis event ID."
+            },
+            {
+              "name": "action",
+              "in": "body",
+              "choices": [
+                "acknowledge",
+                "archive",
+                "reopen"
+              ],
+              "help": "What to do."
+            }
           ]
         }
       ]
@@ -422,53 +1086,146 @@
       "commands": [
         {
           "name": "list",
-          "aliases": ["ls"],
+          "aliases": [
+            "ls"
+          ],
           "help": "List your watchlist.",
           "method": "GET",
           "path": "/api/user/interests",
-          "table": {"rows": "", "columns": ["id", "keyword", "category", "alert_condition_type", "volume_threshold_value", "percentage_growth_value", "status"]}
+          "table": {
+            "rows": "",
+            "columns": [
+              "id",
+              "keyword",
+              "category",
+              "alert_condition_type",
+              "volume_threshold_value",
+              "percentage_growth_value",
+              "status"
+            ]
+          }
         },
         {
           "name": "add",
           "help": "Track a keyword or a category.",
           "method": "POST",
           "path": "/api/user/interests",
-          "args": [{"name": "keyword", "in": "body", "optional": true, "help": "Keyword to track. Omit it and pass --category to track a category."}],
-          "options": [
-            {"flag": "category", "help": "Track a whole category instead of a keyword."},
-            {"flag": "alert", "param": "alert_condition_type", "choices": ["volume_threshold", "percentage_growth"], "help": "Alert condition (default volume_threshold)."},
-            {"flag": "threshold", "param": "volume_threshold_value", "type": "int", "help": "Alert when volume reaches this value."},
-            {"flag": "growth", "param": "percentage_growth_value", "type": "float", "help": "Alert when growth reaches this percentage."},
-            {"flag": "min-volume", "param": "min_volume_for_growth_alert", "type": "int", "help": "Minimum volume before a growth alert fires."},
-            {"flag": "repeat", "param": "alert_behavior", "type": "flag", "value": "notify_repeating", "help": "Alert every time the condition holds, not just once."},
-            {"flag": "email", "param": "send_email_alerts", "type": "flag", "help": "Send alerts by email."},
-            {"flag": "slack", "param": "send_slack_alerts", "type": "flag", "help": "Send alerts to Slack."}
+          "args": [
+            {
+              "name": "keyword",
+              "in": "body",
+              "optional": true,
+              "help": "Keyword to track. Omit it and pass --category to track a category."
+            }
           ],
-          "require_one_of": ["keyword", "category"]
+          "options": [
+            {
+              "flag": "category",
+              "help": "Track a whole category instead of a keyword."
+            },
+            {
+              "flag": "alert",
+              "param": "alert_condition_type",
+              "choices": [
+                "volume_threshold",
+                "percentage_growth"
+              ],
+              "help": "Alert condition (default volume_threshold)."
+            },
+            {
+              "flag": "threshold",
+              "param": "volume_threshold_value",
+              "type": "int",
+              "help": "Alert when volume reaches this value."
+            },
+            {
+              "flag": "growth",
+              "param": "percentage_growth_value",
+              "type": "float",
+              "help": "Alert when growth reaches this percentage."
+            },
+            {
+              "flag": "min-volume",
+              "param": "min_volume_for_growth_alert",
+              "type": "int",
+              "help": "Minimum volume before a growth alert fires."
+            },
+            {
+              "flag": "repeat",
+              "param": "alert_behavior",
+              "type": "flag",
+              "value": "notify_repeating",
+              "help": "Alert every time the condition holds, not just once."
+            },
+            {
+              "flag": "email",
+              "param": "send_email_alerts",
+              "type": "flag",
+              "help": "Send alerts by email."
+            },
+            {
+              "flag": "slack",
+              "param": "send_slack_alerts",
+              "type": "flag",
+              "help": "Send alerts to Slack."
+            }
+          ],
+          "require_one_of": [
+            "keyword",
+            "category"
+          ]
         },
         {
           "name": "remove",
-          "aliases": ["rm"],
+          "aliases": [
+            "rm"
+          ],
           "help": "Stop tracking a watchlist item.",
           "method": "DELETE",
           "path": "/api/user/interests/{interest_id}",
-          "args": [{"name": "interest_id", "type": "int", "help": "Watchlist item ID (see 'watchlist list')."}]
+          "args": [
+            {
+              "name": "interest_id",
+              "type": "int",
+              "help": "Watchlist item ID (see 'watchlist list')."
+            }
+          ]
         },
         {
           "name": "rules",
           "help": "List conditional watchlist rules.",
           "method": "GET",
           "path": "/api/user/watchlist-rules",
-          "table": {"rows": "rules", "columns": ["id", "name", "rule_type", "enabled", "last_triggered_at"]}
+          "table": {
+            "rows": "rules",
+            "columns": [
+              "id",
+              "name",
+              "rule_type",
+              "enabled",
+              "last_triggered_at"
+            ]
+          }
         },
         {
           "name": "toggle-rule",
           "help": "Enable or disable a conditional watchlist rule.",
           "method": "PATCH",
           "path": "/api/user/watchlist-rules/{rule_id}",
-          "args": [{"name": "rule_id", "type": "int", "help": "Rule ID (see 'watchlist rules')."}],
+          "args": [
+            {
+              "name": "rule_id",
+              "type": "int",
+              "help": "Rule ID (see 'watchlist rules')."
+            }
+          ],
           "options": [
-            {"flag": "enabled", "type": "bool", "required": true, "help": "true to enable, false to pause."}
+            {
+              "flag": "enabled",
+              "type": "bool",
+              "required": true,
+              "help": "true to enable, false to pause."
+            }
           ]
         }
       ]
@@ -479,9 +1236,21 @@
       "method": "POST",
       "path": "/api/agent/sql",
       "handler": "sql",
-      "args": [{"name": "query", "in": "body", "stdin": true, "help": "The SELECT to run, or - to read it from standard input."}],
+      "args": [
+        {
+          "name": "query",
+          "in": "body",
+          "stdin": true,
+          "help": "The SELECT to run, or - to read it from standard input."
+        }
+      ],
       "options": [
-        {"flag": "max-rows", "param": "max_rows", "type": "int", "help": "Rows to return, 1-1000 (default 100)."}
+        {
+          "flag": "max-rows",
+          "param": "max_rows",
+          "type": "int",
+          "help": "Rows to return, 1-1000 (default 100)."
+        }
       ]
     },
     {
@@ -489,15 +1258,145 @@
       "help": "Describe the tables 'sql' can query, with example questions.",
       "method": "GET",
       "path": "/api/agent/schema",
-      "table": {"rows": "tables", "columns": ["name", "description", "requires"]}
+      "table": {
+        "rows": "tables",
+        "columns": [
+          "name",
+          "description",
+          "requires"
+        ]
+      }
     },
     {
       "name": "find",
       "help": "Ask whether TrendsAGI can do a task, and where.",
       "method": "GET",
       "path": "/api/agent/capabilities",
-      "args": [{"name": "goal", "in": "query", "help": "The task in a few words, e.g. \"alert me when a topic spikes\"."}],
-      "table": {"rows": "matches", "columns": ["capability", "summary", "url"]}
+      "args": [
+        {
+          "name": "goal",
+          "in": "query",
+          "help": "The task in a few words, e.g. \"alert me when a topic spikes\"."
+        }
+      ],
+      "table": {
+        "rows": "matches",
+        "columns": [
+          "capability",
+          "summary",
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "actions",
+      "help": "Agent approval queue: list, inspect, create or cancel pending actions. Approve or reject at https://app.trendsagi.com/agent-actions.",
+      "commands": [
+        {
+          "name": "list",
+          "aliases": [
+            "ls"
+          ],
+          "help": "List agent action requests.",
+          "method": "GET",
+          "path": "/api/agent/actions",
+          "options": [
+            {
+              "flag": "status",
+              "choices": [
+                "pending",
+                "executing",
+                "completed",
+                "failed",
+                "rejected",
+                "canceled",
+                "expired",
+                "all"
+              ],
+              "help": "Filter by status."
+            },
+            {
+              "flag": "limit",
+              "type": "int",
+              "help": "Maximum rows, 1-50 (default 20).",
+              "default": 20
+            }
+          ],
+          "table": {
+            "rows": "actions",
+            "columns": [
+              "id",
+              "action_type",
+              "status",
+              "title",
+              "created_at",
+              "expires_at"
+            ]
+          }
+        },
+        {
+          "name": "get",
+          "help": "Show one agent action request, its preview and result.",
+          "method": "GET",
+          "path": "/api/agent/actions/{action_id}",
+          "args": [
+            {
+              "name": "action_id",
+              "type": "int",
+              "help": "Action ID (see 'actions list')."
+            }
+          ],
+          "table": {
+            "kind": "object"
+          }
+        },
+        {
+          "name": "create",
+          "help": "Create a pending action request with an exact preview. Nothing changes until the signed-in owner approves it in the app.",
+          "method": "POST",
+          "path": "/api/agent/actions",
+          "data": true,
+          "options": [
+            {
+              "flag": "type",
+              "param": "action_type",
+              "required": true,
+              "help": "Action type, e.g. watchlist.add, report.run, ad.apply_targeting, ad.auto_apply."
+            },
+            {
+              "flag": "params",
+              "type": "json",
+              "required": true,
+              "metavar": "JSON",
+              "help": "Action parameters as a JSON object."
+            },
+            {
+              "flag": "idempotency-key",
+              "param": "idempotency_key",
+              "help": "Optional idempotency key."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Optional client workspace ID."
+            }
+          ]
+        },
+        {
+          "name": "cancel",
+          "help": "Cancel a pending action request.",
+          "method": "POST",
+          "path": "/api/agent/actions/{action_id}/cancel",
+          "args": [
+            {
+              "name": "action_id",
+              "type": "int",
+              "help": "Action ID."
+            }
+          ],
+          "confirm": "Cancel agent action {action_id}?"
+        }
+      ]
     },
     {
       "name": "tools",
@@ -505,12 +1404,20 @@
       "commands": [
         {
           "name": "list",
-          "aliases": ["ls"],
+          "aliases": [
+            "ls"
+          ],
           "help": "List the agent tools.",
           "method": "GET",
           "path": "/api/agent/tools",
           "auth": false,
-          "table": {"rows": "tools", "columns": ["name", "description"]}
+          "table": {
+            "rows": "tools",
+            "columns": [
+              "name",
+              "description"
+            ]
+          }
         },
         {
           "name": "call",
@@ -518,10 +1425,28 @@
           "method": "POST",
           "path": "/api/agent/tools/{name}",
           "handler": "tools_call",
-          "args": [{"name": "name", "help": "Tool name from 'tools list', e.g. list_trends."}],
+          "args": [
+            {
+              "name": "name",
+              "help": "Tool name from 'tools list', e.g. list_trends."
+            }
+          ],
           "options": [
-            {"flag": "args", "type": "json", "local": true, "metavar": "JSON", "help": "Tool arguments as a JSON object."},
-            {"flag": "arg", "short": "a", "type": "pairs", "local": true, "metavar": "KEY=VALUE", "help": "One tool argument; repeat for more. Values are parsed as JSON when they can be."}
+            {
+              "flag": "args",
+              "type": "json",
+              "local": true,
+              "metavar": "JSON",
+              "help": "Tool arguments as a JSON object."
+            },
+            {
+              "flag": "arg",
+              "short": "a",
+              "type": "pairs",
+              "local": true,
+              "metavar": "KEY=VALUE",
+              "help": "One tool argument; repeat for more. Values are parsed as JSON when they can be."
+            }
           ]
         }
       ]
@@ -531,7 +1456,14 @@
       "help": "Show your API usage for the last 30 days.",
       "method": "GET",
       "path": "/api/user/api-usage",
-      "table": {"summary": "summary", "rows": "daily_data", "columns": ["date", "request_count"]}
+      "table": {
+        "summary": "summary",
+        "rows": "daily_data",
+        "columns": [
+          "date",
+          "request_count"
+        ]
+      }
     },
     {
       "name": "status",
@@ -546,11 +1478,23 @@
       "commands": [
         {
           "name": "list",
-          "aliases": ["ls"],
+          "aliases": [
+            "ls"
+          ],
           "help": "List webhooks.",
           "method": "GET",
           "path": "/api/integrations/webhooks",
-          "table": {"rows": "", "columns": ["id", "url", "trigger_type", "delivery_mode", "threshold_value", "is_active"]}
+          "table": {
+            "rows": "",
+            "columns": [
+              "id",
+              "url",
+              "trigger_type",
+              "delivery_mode",
+              "threshold_value",
+              "is_active"
+            ]
+          }
         },
         {
           "name": "create",
@@ -559,12 +1503,48 @@
           "path": "/api/integrations/webhooks",
           "data": true,
           "options": [
-            {"flag": "url", "required": true, "help": "Destination URL."},
-            {"flag": "trigger", "param": "trigger_type", "required": true, "choices": ["trend_velocity", "trend_category"], "help": "What fires the webhook."},
-            {"flag": "mode", "param": "delivery_mode", "choices": ["threshold", "instant_stream"], "help": "Delivery mode; trend_category needs instant_stream."},
-            {"flag": "threshold", "param": "threshold_value", "type": "float", "help": "Threshold for threshold delivery."},
-            {"flag": "keywords", "type": "list", "metavar": "A,B", "help": "Comma-separated keywords (category names for trend_category)."},
-            {"flag": "cooldown", "param": "cooldown_seconds", "type": "int", "help": "Seconds between deliveries (default 60)."}
+            {
+              "flag": "url",
+              "required": true,
+              "help": "Destination URL."
+            },
+            {
+              "flag": "trigger",
+              "param": "trigger_type",
+              "required": true,
+              "choices": [
+                "trend_velocity",
+                "trend_category"
+              ],
+              "help": "What fires the webhook."
+            },
+            {
+              "flag": "mode",
+              "param": "delivery_mode",
+              "choices": [
+                "threshold",
+                "instant_stream"
+              ],
+              "help": "Delivery mode; trend_category needs instant_stream."
+            },
+            {
+              "flag": "threshold",
+              "param": "threshold_value",
+              "type": "float",
+              "help": "Threshold for threshold delivery."
+            },
+            {
+              "flag": "keywords",
+              "type": "list",
+              "metavar": "A,B",
+              "help": "Comma-separated keywords (category names for trend_category)."
+            },
+            {
+              "flag": "cooldown",
+              "param": "cooldown_seconds",
+              "type": "int",
+              "help": "Seconds between deliveries (default 60)."
+            }
           ]
         },
         {
@@ -573,24 +1553,77 @@
           "method": "PATCH",
           "path": "/api/integrations/webhooks/{id}",
           "data": true,
-          "args": [{"name": "id", "type": "int", "help": "Webhook ID."}],
+          "args": [
+            {
+              "name": "id",
+              "type": "int",
+              "help": "Webhook ID."
+            }
+          ],
           "options": [
-            {"flag": "url", "help": "Destination URL."},
-            {"flag": "trigger", "param": "trigger_type", "choices": ["trend_velocity", "trend_category"], "help": "What fires the webhook."},
-            {"flag": "mode", "param": "delivery_mode", "choices": ["threshold", "instant_stream"], "help": "Delivery mode."},
-            {"flag": "threshold", "param": "threshold_value", "type": "float", "help": "Threshold for threshold delivery."},
-            {"flag": "keywords", "type": "list", "metavar": "A,B", "help": "Comma-separated keywords."},
-            {"flag": "cooldown", "param": "cooldown_seconds", "type": "int", "help": "Seconds between deliveries."},
-            {"flag": "active", "param": "is_active", "type": "bool", "help": "true to enable, false to pause."}
+            {
+              "flag": "url",
+              "help": "Destination URL."
+            },
+            {
+              "flag": "trigger",
+              "param": "trigger_type",
+              "choices": [
+                "trend_velocity",
+                "trend_category"
+              ],
+              "help": "What fires the webhook."
+            },
+            {
+              "flag": "mode",
+              "param": "delivery_mode",
+              "choices": [
+                "threshold",
+                "instant_stream"
+              ],
+              "help": "Delivery mode."
+            },
+            {
+              "flag": "threshold",
+              "param": "threshold_value",
+              "type": "float",
+              "help": "Threshold for threshold delivery."
+            },
+            {
+              "flag": "keywords",
+              "type": "list",
+              "metavar": "A,B",
+              "help": "Comma-separated keywords."
+            },
+            {
+              "flag": "cooldown",
+              "param": "cooldown_seconds",
+              "type": "int",
+              "help": "Seconds between deliveries."
+            },
+            {
+              "flag": "active",
+              "param": "is_active",
+              "type": "bool",
+              "help": "true to enable, false to pause."
+            }
           ]
         },
         {
           "name": "delete",
-          "aliases": ["rm"],
+          "aliases": [
+            "rm"
+          ],
           "help": "Delete a webhook.",
           "method": "DELETE",
           "path": "/api/integrations/webhooks/{id}",
-          "args": [{"name": "id", "type": "int", "help": "Webhook ID."}],
+          "args": [
+            {
+              "name": "id",
+              "type": "int",
+              "help": "Webhook ID."
+            }
+          ],
           "confirm": "Delete webhook {id}?"
         },
         {
@@ -598,14 +1631,26 @@
           "help": "Send a test delivery to a webhook.",
           "method": "POST",
           "path": "/api/integrations/webhooks/{id}/test",
-          "args": [{"name": "id", "type": "int", "help": "Webhook ID."}]
+          "args": [
+            {
+              "name": "id",
+              "type": "int",
+              "help": "Webhook ID."
+            }
+          ]
         },
         {
           "name": "rotate-secret",
           "help": "Issue a new signing secret. Receivers that verify the old secret fail until updated.",
           "method": "POST",
           "path": "/api/integrations/webhooks/{id}/rotate-secret",
-          "args": [{"name": "id", "type": "int", "help": "Webhook ID."}],
+          "args": [
+            {
+              "name": "id",
+              "type": "int",
+              "help": "Webhook ID."
+            }
+          ],
           "confirm": "Rotate the signing secret of webhook {id}? Receivers using the old secret will reject deliveries."
         },
         {
@@ -613,91 +1658,31 @@
           "help": "Show recent deliveries of a webhook.",
           "method": "GET",
           "path": "/api/integrations/webhooks/{id}/executions",
-          "args": [{"name": "id", "type": "int", "help": "Webhook ID."}],
-          "options": [{"flag": "limit", "type": "int", "help": "Rows to return, 1-200 (default 50)."}],
-          "table": {"rows": "", "columns": ["id", "success", "status_code", "duration_ms", "executed_at", "error_message"]}
-        }
-      ]
-    },
-    {
-      "name": "exports",
-      "help": "Exports of TrendsAGI data to your cloud storage or warehouse.",
-      "commands": [
-        {
-          "name": "list",
-          "aliases": ["ls"],
-          "help": "List export configurations.",
-          "method": "GET",
-          "path": "/api/user/export/settings",
-          "table": {"rows": "", "columns": ["id", "destination", "schedule", "is_active", "report_kind"]}
-        },
-        {
-          "name": "get",
-          "help": "Show one export configuration.",
-          "method": "GET",
-          "path": "/api/user/export/configurations/{config_id}",
-          "args": [{"name": "config_id", "type": "int", "help": "Export configuration ID."}]
-        },
-        {
-          "name": "create",
-          "help": "Create an export configuration.",
-          "method": "POST",
-          "path": "/api/user/export/settings",
-          "data": true,
-          "options": [
-            {"flag": "destination", "help": "Destination, e.g. aws, azure, gcp or snowflake."},
-            {"flag": "config", "type": "json", "metavar": "JSON", "help": "Destination settings as JSON (or @file.json)."},
-            {"flag": "fields", "param": "selected_fields", "type": "list", "metavar": "A,B", "help": "Comma-separated field IDs to export."},
-            {"flag": "schedule", "help": "manual (exports run with 'exports run')."}
-          ]
-        },
-        {
-          "name": "update",
-          "help": "Replace an export configuration's settings.",
-          "method": "PUT",
-          "path": "/api/user/export/configurations/{config_id}",
-          "data": true,
-          "args": [{"name": "config_id", "type": "int", "help": "Export configuration ID."}],
-          "options": [
-            {"flag": "destination", "help": "Destination."},
-            {"flag": "config", "type": "json", "metavar": "JSON", "help": "Destination settings as JSON; unchanged secrets may be omitted."},
-            {"flag": "fields", "param": "selected_fields", "type": "list", "metavar": "A,B", "help": "Comma-separated field IDs."},
-            {"flag": "schedule", "help": "manual"},
-            {"flag": "active", "param": "is_active", "type": "bool", "help": "true or false."}
-          ]
-        },
-        {
-          "name": "delete",
-          "aliases": ["rm"],
-          "help": "Delete an export configuration.",
-          "method": "DELETE",
-          "path": "/api/user/export/settings/{config_id}",
-          "args": [{"name": "config_id", "type": "int", "help": "Export configuration ID."}],
-          "confirm": "Delete export configuration {config_id}?"
-        },
-        {
-          "name": "run",
-          "help": "Run an export now.",
-          "method": "POST",
-          "path": "/api/user/export/configurations/{config_id}/run-now",
-          "args": [{"name": "config_id", "type": "int", "help": "Export configuration ID."}]
-        },
-        {
-          "name": "history",
-          "help": "Show past export runs.",
-          "method": "GET",
-          "path": "/api/user/export/history",
-          "options": [
-            {"flag": "limit", "type": "int", "help": "Rows to return, 1-100 (default 20)."},
-            {"flag": "offset", "type": "int", "help": "Rows to skip."}
+          "args": [
+            {
+              "name": "id",
+              "type": "int",
+              "help": "Webhook ID."
+            }
           ],
-          "table": {"rows": "history", "columns": ["id", "execution_time", "destination", "status", "records_exported", "message"]}
-        },
-        {
-          "name": "usage",
-          "help": "Show export usage against your plan.",
-          "method": "GET",
-          "path": "/api/user/export/usage"
+          "options": [
+            {
+              "flag": "limit",
+              "type": "int",
+              "help": "Rows to return, 1-200 (default 50)."
+            }
+          ],
+          "table": {
+            "rows": "",
+            "columns": [
+              "id",
+              "success",
+              "status_code",
+              "duration_ms",
+              "executed_at",
+              "error_message"
+            ]
+          }
         }
       ]
     },
@@ -710,16 +1695,44 @@
           "help": "List ad platforms and their connection status.",
           "method": "GET",
           "path": "/api/integrations/ads/providers",
-          "table": {"rows": "providers", "columns": ["platform", "display_name", "configured", "is_connected", "last_synced_at"]}
+          "table": {
+            "rows": "providers",
+            "columns": [
+              "platform",
+              "display_name",
+              "configured",
+              "is_connected",
+              "last_synced_at"
+            ]
+          }
         },
         {
           "name": "connect",
           "help": "Get an OAuth URL to connect an ad platform in your browser.",
           "method": "GET",
           "path": "/api/integrations/ads/{platform}/auth",
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "args": [
+            {
+              "name": "platform",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
           "options": [
-            {"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to a client mapping."
+            }
           ]
         },
         {
@@ -728,12 +1741,51 @@
           "method": "PUT",
           "path": "/api/integrations/ads/{platform}/selection",
           "data": true,
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "args": [
+            {
+              "name": "platform",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
           "options": [
-            {"flag": "auto-apply-mode", "param": "auto_apply_mode", "choices": ["off", "ask", "auto"], "help": "Targeting mode: off, ask (propose for app approval), or auto."},
-            {"flag": "categories", "param": "trend_categories", "type": "list", "metavar": "A,B", "help": "Comma-separated trend categories to monitor."},
-            {"flag": "strict-safety", "param": "strict_safety", "type": "bool", "help": "Guardrails (recommended true)."},
-            {"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}
+            {
+              "flag": "auto-apply-mode",
+              "param": "auto_apply_mode",
+              "choices": [
+                "off",
+                "ask",
+                "auto"
+              ],
+              "help": "Targeting mode: off, ask (propose for app approval), or auto."
+            },
+            {
+              "flag": "categories",
+              "param": "trend_categories",
+              "type": "list",
+              "metavar": "A,B",
+              "help": "Comma-separated trend categories to monitor."
+            },
+            {
+              "flag": "strict-safety",
+              "param": "strict_safety",
+              "type": "bool",
+              "help": "Guardrails (recommended true)."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to a client mapping."
+            }
           ]
         },
         {
@@ -741,9 +1793,28 @@
           "help": "Trigger an immediate sync for a connected ad platform.",
           "method": "POST",
           "path": "/api/integrations/ads/{platform}/sync-now",
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "args": [
+            {
+              "name": "platform",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
           "options": [
-            {"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to a client mapping."
+            }
           ]
         },
         {
@@ -751,12 +1822,43 @@
           "help": "List accounts, campaigns, ad groups and ads on a connected platform.",
           "method": "GET",
           "path": "/api/integrations/ads/{platform}/resources",
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "args": [
+            {
+              "name": "platform",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
           "options": [
-            {"flag": "account", "param": "account_id", "help": "Scope to an account."},
-            {"flag": "campaign", "param": "campaign_id", "help": "Scope to a campaign."},
-            {"flag": "ad-group", "param": "ad_group_id", "help": "Scope to an ad group or ad set."},
-            {"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}
+            {
+              "flag": "account",
+              "param": "account_id",
+              "help": "Scope to an account."
+            },
+            {
+              "flag": "campaign",
+              "param": "campaign_id",
+              "help": "Scope to a campaign."
+            },
+            {
+              "flag": "ad-group",
+              "param": "ad_group_id",
+              "help": "Scope to an ad group or ad set."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to a client mapping."
+            }
           ]
         },
         {
@@ -765,15 +1867,66 @@
           "method": "POST",
           "path": "/api/integrations/ads/{platform}/preview",
           "data": true,
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "args": [
+            {
+              "name": "platform",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
           "options": [
-            {"flag": "trend", "param": "trend_id", "type": "int", "required": true, "help": "Trend ID to build the change from."},
-            {"flag": "level", "param": "apply_level", "choices": ["campaign", "ad_group", "ad"], "help": "Level to change."},
-            {"flag": "account", "param": "account_id", "help": "Account ID."},
-            {"flag": "campaign", "param": "campaign_id", "help": "Campaign ID."},
-            {"flag": "ad-group", "param": "ad_group_id", "help": "Ad group or ad set ID."},
-            {"flag": "ad", "param": "ad_id", "help": "Ad ID."},
-            {"flag": "strict-safety", "param": "strict_safety", "type": "bool", "help": "Guardrails (default true)."}
+            {
+              "flag": "trend",
+              "param": "trend_id",
+              "type": "int",
+              "required": true,
+              "help": "Trend ID to build the change from."
+            },
+            {
+              "flag": "level",
+              "param": "apply_level",
+              "choices": [
+                "campaign",
+                "ad_group",
+                "ad"
+              ],
+              "help": "Level to change."
+            },
+            {
+              "flag": "account",
+              "param": "account_id",
+              "help": "Account ID."
+            },
+            {
+              "flag": "campaign",
+              "param": "campaign_id",
+              "help": "Campaign ID."
+            },
+            {
+              "flag": "ad-group",
+              "param": "ad_group_id",
+              "help": "Ad group or ad set ID."
+            },
+            {
+              "flag": "ad",
+              "param": "ad_id",
+              "help": "Ad ID."
+            },
+            {
+              "flag": "strict-safety",
+              "param": "strict_safety",
+              "type": "bool",
+              "help": "Guardrails (default true)."
+            }
           ]
         },
         {
@@ -781,16 +1934,55 @@
           "help": "Dry-run the targeting one trend would add on every connected ad platform. Changes and saves nothing.",
           "method": "GET",
           "path": "/api/targeting-proposals/draft",
-          "args": [{"name": "trend_id", "type": "int", "in": "query", "help": "Trend ID (see 'trends list')."}],
-          "table": {"rows": "changes", "columns": ["platform", "scope_label", "target_kind", "added", "blocked", "block_reason"]}
+          "args": [
+            {
+              "name": "trend_id",
+              "type": "int",
+              "in": "query",
+              "help": "Trend ID (see 'trends list')."
+            }
+          ],
+          "table": {
+            "rows": "changes",
+            "columns": [
+              "platform",
+              "scope_label",
+              "target_kind",
+              "added",
+              "blocked",
+              "block_reason"
+            ]
+          }
         },
         {
           "name": "proposals",
           "help": "List targeting proposals; approve them in the TrendsAGI app.",
           "method": "GET",
           "path": "/api/targeting-proposals",
-          "options": [{"flag": "status", "choices": ["pending", "applied", "partially_applied", "failed", "dismissed", "expired"], "help": "Only proposals with this status (default: all)."}],
-          "table": {"rows": "proposals", "columns": ["id", "status", "match_reason", "created_at", "expires_at"]}
+          "options": [
+            {
+              "flag": "status",
+              "choices": [
+                "pending",
+                "applied",
+                "partially_applied",
+                "failed",
+                "dismissed",
+                "expired"
+              ],
+              "help": "Only proposals with this status (default: all)."
+            }
+          ],
+          "table": {
+            "rows": "proposals",
+            "columns": [
+              "id",
+              "status",
+              "match_reason",
+              "created_at",
+              "expires_at"
+            ]
+          }
         },
         {
           "name": "apply",
@@ -798,15 +1990,66 @@
           "method": "POST",
           "path": "/api/integrations/ads/{platform}/apply",
           "data": true,
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "args": [
+            {
+              "name": "platform",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
           "options": [
-            {"flag": "trend", "param": "trend_id", "type": "int", "required": true, "help": "Trend ID to build the change from."},
-            {"flag": "level", "param": "apply_level", "choices": ["campaign", "ad_group", "ad"], "help": "Level to change."},
-            {"flag": "account", "param": "account_id", "help": "Account ID."},
-            {"flag": "campaign", "param": "campaign_id", "help": "Campaign ID."},
-            {"flag": "ad-group", "param": "ad_group_id", "help": "Ad group or ad set ID."},
-            {"flag": "ad", "param": "ad_id", "help": "Ad ID."},
-            {"flag": "strict-safety", "param": "strict_safety", "type": "bool", "help": "Guardrails (default true)."}
+            {
+              "flag": "trend",
+              "param": "trend_id",
+              "type": "int",
+              "required": true,
+              "help": "Trend ID to build the change from."
+            },
+            {
+              "flag": "level",
+              "param": "apply_level",
+              "choices": [
+                "campaign",
+                "ad_group",
+                "ad"
+              ],
+              "help": "Level to change."
+            },
+            {
+              "flag": "account",
+              "param": "account_id",
+              "help": "Account ID."
+            },
+            {
+              "flag": "campaign",
+              "param": "campaign_id",
+              "help": "Campaign ID."
+            },
+            {
+              "flag": "ad-group",
+              "param": "ad_group_id",
+              "help": "Ad group or ad set ID."
+            },
+            {
+              "flag": "ad",
+              "param": "ad_id",
+              "help": "Ad ID."
+            },
+            {
+              "flag": "strict-safety",
+              "param": "strict_safety",
+              "type": "bool",
+              "help": "Guardrails (default true)."
+            }
           ],
           "confirm": "Apply changes to live ads in your {platform} account?"
         },
@@ -815,8 +2058,29 @@
           "help": "List the trend-to-ads stream configurations for a platform.",
           "method": "GET",
           "path": "/api/integrations/ads/{platform}/stream-configs",
-          "args": [{"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
-          "options": [{"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}]
+          "args": [
+            {
+              "name": "platform",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
+          "options": [
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to a client mapping."
+            }
+          ]
         },
         {
           "name": "update-stream",
@@ -825,18 +2089,76 @@
           "path": "/api/integrations/ads/{platform}/stream-configs/{stream_id}",
           "data": true,
           "args": [
-            {"name": "platform", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."},
-            {"name": "stream_id", "type": "int", "help": "Stream ID (see 'ads streams')."}
+            {
+              "name": "platform",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            },
+            {
+              "name": "stream_id",
+              "type": "int",
+              "help": "Stream ID (see 'ads streams')."
+            }
           ],
           "options": [
-            {"flag": "mode", "choices": ["preview", "apply"], "help": "preview proposes changes; apply makes them."},
-            {"flag": "level", "param": "apply_level", "choices": ["campaign", "ad_group", "ad"], "help": "Level to change."},
-            {"flag": "account", "param": "account_id", "help": "Account ID."},
-            {"flag": "campaign", "param": "campaign_id", "help": "Campaign ID."},
-            {"flag": "ad-group", "param": "ad_group_id", "help": "Ad group or ad set ID."},
-            {"flag": "category", "param": "trend_category", "help": "Trend category that feeds the stream."},
-            {"flag": "client", "param": "client_id", "help": "Client mapping."},
-            {"flag": "strict-safety", "param": "strict_safety", "type": "bool", "help": "Guardrails (recommended true)."}
+            {
+              "flag": "mode",
+              "choices": [
+                "preview",
+                "apply"
+              ],
+              "help": "preview proposes changes; apply makes them."
+            },
+            {
+              "flag": "level",
+              "param": "apply_level",
+              "choices": [
+                "campaign",
+                "ad_group",
+                "ad"
+              ],
+              "help": "Level to change."
+            },
+            {
+              "flag": "account",
+              "param": "account_id",
+              "help": "Account ID."
+            },
+            {
+              "flag": "campaign",
+              "param": "campaign_id",
+              "help": "Campaign ID."
+            },
+            {
+              "flag": "ad-group",
+              "param": "ad_group_id",
+              "help": "Ad group or ad set ID."
+            },
+            {
+              "flag": "category",
+              "param": "trend_category",
+              "help": "Trend category that feeds the stream."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Client mapping."
+            },
+            {
+              "flag": "strict-safety",
+              "param": "strict_safety",
+              "type": "bool",
+              "help": "Guardrails (recommended true)."
+            }
           ]
         },
         {
@@ -844,8 +2166,30 @@
           "help": "List report templates and fields for a platform.",
           "method": "GET",
           "path": "/api/integrations/ads/reporting/catalog",
-          "args": [{"name": "platform", "in": "query", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
-          "options": [{"flag": "client", "param": "client_id", "help": "Client mapping."}]
+          "args": [
+            {
+              "name": "platform",
+              "in": "query",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
+          "options": [
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Client mapping."
+            }
+          ]
         },
         {
           "name": "report",
@@ -853,15 +2197,70 @@
           "method": "POST",
           "path": "/api/integrations/ads/reporting/preview",
           "data": true,
-          "args": [{"name": "platform", "in": "body", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "args": [
+            {
+              "name": "platform",
+              "in": "body",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
           "options": [
-            {"flag": "level", "required": true, "choices": ["campaign", "ad_group", "ad"], "help": "Report level."},
-            {"flag": "start", "param": "date_range.start_date", "required": true, "metavar": "DATE", "help": "Start date (YYYY-MM-DD)."},
-            {"flag": "end", "param": "date_range.end_date", "required": true, "metavar": "DATE", "help": "End date (YYYY-MM-DD)."},
-            {"flag": "account", "param": "scope.account_id", "required": true, "help": "Account ID."},
-            {"flag": "client", "param": "scope.client_id", "help": "Client mapping."},
-            {"flag": "template", "param": "template_id", "help": "Template (default performance_overview)."},
-            {"flag": "fields", "type": "list", "metavar": "A,B", "help": "Comma-separated fields instead of the template's."}
+            {
+              "flag": "level",
+              "required": true,
+              "choices": [
+                "campaign",
+                "ad_group",
+                "ad"
+              ],
+              "help": "Report level."
+            },
+            {
+              "flag": "start",
+              "param": "date_range.start_date",
+              "required": true,
+              "metavar": "DATE",
+              "help": "Start date (YYYY-MM-DD)."
+            },
+            {
+              "flag": "end",
+              "param": "date_range.end_date",
+              "required": true,
+              "metavar": "DATE",
+              "help": "End date (YYYY-MM-DD)."
+            },
+            {
+              "flag": "account",
+              "param": "scope.account_id",
+              "required": true,
+              "help": "Account ID."
+            },
+            {
+              "flag": "client",
+              "param": "scope.client_id",
+              "help": "Client mapping."
+            },
+            {
+              "flag": "template",
+              "param": "template_id",
+              "help": "Template (default performance_overview)."
+            },
+            {
+              "flag": "fields",
+              "type": "list",
+              "metavar": "A,B",
+              "help": "Comma-separated fields instead of the template's."
+            }
           ]
         },
         {
@@ -871,16 +2270,77 @@
           "path": "/api/integrations/ads/reporting/export",
           "data": true,
           "output": "raw",
-          "args": [{"name": "platform", "in": "body", "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."}],
+          "args": [
+            {
+              "name": "platform",
+              "in": "body",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            }
+          ],
           "options": [
-            {"flag": "level", "required": true, "choices": ["campaign", "ad_group", "ad"], "help": "Report level."},
-            {"flag": "start", "param": "date_range.start_date", "required": true, "metavar": "DATE", "help": "Start date (YYYY-MM-DD)."},
-            {"flag": "end", "param": "date_range.end_date", "required": true, "metavar": "DATE", "help": "End date (YYYY-MM-DD)."},
-            {"flag": "account", "param": "scope.account_id", "required": true, "help": "Account ID."},
-            {"flag": "client", "param": "scope.client_id", "help": "Client mapping."},
-            {"flag": "template", "param": "template_id", "help": "Template (default performance_overview)."},
-            {"flag": "fields", "type": "list", "metavar": "A,B", "help": "Comma-separated fields instead of the template's."},
-            {"flag": "out", "short": "o", "local": true, "metavar": "FILE", "help": "Write the CSV to this file instead of standard output."}
+            {
+              "flag": "level",
+              "required": true,
+              "choices": [
+                "campaign",
+                "ad_group",
+                "ad"
+              ],
+              "help": "Report level."
+            },
+            {
+              "flag": "start",
+              "param": "date_range.start_date",
+              "required": true,
+              "metavar": "DATE",
+              "help": "Start date (YYYY-MM-DD)."
+            },
+            {
+              "flag": "end",
+              "param": "date_range.end_date",
+              "required": true,
+              "metavar": "DATE",
+              "help": "End date (YYYY-MM-DD)."
+            },
+            {
+              "flag": "account",
+              "param": "scope.account_id",
+              "required": true,
+              "help": "Account ID."
+            },
+            {
+              "flag": "client",
+              "param": "scope.client_id",
+              "help": "Client mapping."
+            },
+            {
+              "flag": "template",
+              "param": "template_id",
+              "help": "Template (default performance_overview)."
+            },
+            {
+              "flag": "fields",
+              "type": "list",
+              "metavar": "A,B",
+              "help": "Comma-separated fields instead of the template's."
+            },
+            {
+              "flag": "out",
+              "short": "o",
+              "local": true,
+              "metavar": "FILE",
+              "help": "Write the CSV to this file instead of standard output."
+            }
           ]
         }
       ]
@@ -900,7 +2360,17 @@
           "help": "Show the connection status of an integration.",
           "method": "GET",
           "path": "/api/integrations/{provider}/status",
-          "args": [{"name": "provider", "choices": ["slack", "shopify", "meta-capi", "reddit-ads", "bigquery", "google-sheets", "n8n"], "help": "Integration."}]
+          "args": [
+            {
+              "name": "provider",
+              "choices": [
+                "slack",
+                "meta-capi",
+                "reddit-ads"
+              ],
+              "help": "Integration."
+            }
+          ]
         },
         {
           "name": "health",
@@ -908,8 +2378,16 @@
           "method": "GET",
           "path": "/api/integrations/delivery/health",
           "options": [
-            {"flag": "hours", "param": "lookback_hours", "type": "int", "help": "Lookback window in hours (default 168)."},
-            {"flag": "provider", "help": "One provider, e.g. meta_capi, shopify or n8n."}
+            {
+              "flag": "hours",
+              "param": "lookback_hours",
+              "type": "int",
+              "help": "Lookback window in hours (default 168)."
+            },
+            {
+              "flag": "provider",
+              "help": "One provider, e.g. meta_capi or reddit_ads."
+            }
           ]
         },
         {
@@ -918,8 +2396,16 @@
           "method": "GET",
           "path": "/api/integrations/value/summary",
           "options": [
-            {"flag": "hours", "param": "lookback_hours", "type": "int", "help": "Lookback window in hours (default 168)."},
-            {"flag": "provider", "help": "One provider."}
+            {
+              "flag": "hours",
+              "param": "lookback_hours",
+              "type": "int",
+              "help": "Lookback window in hours (default 168)."
+            },
+            {
+              "flag": "provider",
+              "help": "One provider, e.g. meta_capi or reddit_ads."
+            }
           ]
         },
         {
@@ -933,7 +2419,14 @@
           "help": "List Slack channels in the connected workspace.",
           "method": "GET",
           "path": "/api/integrations/slack/channels",
-          "table": {"rows": "channels", "columns": ["id", "name", "is_private"]}
+          "table": {
+            "rows": "channels",
+            "columns": [
+              "id",
+              "name",
+              "is_private"
+            ]
+          }
         },
         {
           "name": "slack-save",
@@ -941,8 +2434,32 @@
           "method": "POST",
           "path": "/api/integrations/slack/save-channel",
           "options": [
-            {"flag": "channel-id", "param": "channel_id", "required": true, "help": "Slack channel ID."},
-            {"flag": "channel-name", "param": "channel_name", "help": "Slack channel display name."}
+            {
+              "flag": "channel-id",
+              "param": "channel_id",
+              "required": true,
+              "help": "Slack channel ID."
+            },
+            {
+              "flag": "channel-name",
+              "param": "channel_name",
+              "help": "Slack channel display name."
+            }
+          ]
+        },
+        {
+          "name": "slack-settings",
+          "help": "Turn Slack new-trend-alert notifications on or off (does not disconnect Slack).",
+          "method": "PUT",
+          "path": "/api/integrations/slack/settings",
+          "options": [
+            {
+              "flag": "send-new-trend-alerts",
+              "param": "send_new_trend_alerts",
+              "type": "bool",
+              "required": true,
+              "help": "true to post new trend alerts, false to pause them."
+            }
           ]
         },
         {
@@ -953,33 +2470,39 @@
           "confirm": "Disconnect Slack from your workspace?"
         },
         {
-          "name": "shopify-auth",
-          "help": "Get an OAuth URL to connect a Shopify store.",
-          "method": "GET",
-          "path": "/api/integrations/shopify/auth",
-          "options": [
-            {"flag": "shop", "required": true, "help": "Shopify store domain (e.g. brand.myshopify.com)."}
-          ]
-        },
-        {
-          "name": "shopify-disconnect",
-          "help": "Disconnect Shopify.",
-          "method": "POST",
-          "path": "/api/integrations/shopify/disconnect",
-          "confirm": "Disconnect Shopify from your workspace?"
-        },
-        {
           "name": "meta-capi-connect",
           "help": "Connect Meta Conversions API (CAPI) using a Pixel ID and access token.",
           "method": "POST",
           "path": "/api/integrations/meta-capi/connect",
           "data": true,
           "options": [
-            {"flag": "pixel-id", "param": "pixel_id", "required": true, "help": "Meta Pixel ID."},
-            {"flag": "access-token", "param": "access_token", "required": true, "help": "Meta Conversions API access token."},
-            {"flag": "event-name", "param": "event_name", "help": "Default event name."},
-            {"flag": "test-event-code", "param": "test_event_code", "help": "Optional Meta Test Events code."},
-            {"flag": "client", "param": "client_id", "help": "Scope to a client mapping."}
+            {
+              "flag": "pixel-id",
+              "param": "pixel_id",
+              "required": true,
+              "help": "Meta Pixel ID."
+            },
+            {
+              "flag": "access-token",
+              "param": "access_token",
+              "required": true,
+              "help": "Meta Conversions API access token."
+            },
+            {
+              "flag": "event-name",
+              "param": "event_name",
+              "help": "Default event name."
+            },
+            {
+              "flag": "test-event-code",
+              "param": "test_event_code",
+              "help": "Optional Meta Test Events code."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to a client mapping."
+            }
           ]
         },
         {
@@ -997,26 +2520,49 @@
       "commands": [
         {
           "name": "list",
-          "aliases": ["ls"],
+          "aliases": [
+            "ls"
+          ],
           "help": "List saved targeting keywords.",
           "method": "GET",
           "path": "/api/targeting-keywords",
-          "table": {"rows": "keywords", "columns": ["id", "keyword", "created_at"]}
+          "table": {
+            "rows": "keywords",
+            "columns": [
+              "id",
+              "keyword",
+              "created_at"
+            ]
+          }
         },
         {
           "name": "add",
           "help": "Add a targeting keyword.",
           "method": "POST",
           "path": "/api/targeting-keywords",
-          "args": [{"name": "keyword", "in": "body", "help": "Keyword to save for targeting."}]
+          "args": [
+            {
+              "name": "keyword",
+              "in": "body",
+              "help": "Keyword to save for targeting."
+            }
+          ]
         },
         {
           "name": "remove",
-          "aliases": ["rm"],
+          "aliases": [
+            "rm"
+          ],
           "help": "Remove a targeting keyword.",
           "method": "DELETE",
           "path": "/api/targeting-keywords/{id}",
-          "args": [{"name": "id", "type": "int", "help": "Keyword ID (see 'keywords list')."}]
+          "args": [
+            {
+              "name": "id",
+              "type": "int",
+              "help": "Keyword ID (see 'keywords list')."
+            }
+          ]
         },
         {
           "name": "propose",
@@ -1024,7 +2570,12 @@
           "method": "POST",
           "path": "/api/targeting-keywords/propose",
           "options": [
-            {"flag": "keywords", "type": "list", "metavar": "A,B", "help": "Optional comma-separated keywords instead of all saved keywords."}
+            {
+              "flag": "keywords",
+              "type": "list",
+              "metavar": "A,B",
+              "help": "Optional comma-separated keywords instead of all saved keywords."
+            }
           ]
         }
       ]
@@ -1049,15 +2600,312 @@
       ]
     },
     {
-      "name": "paid-media",
-      "help": "Paid media CPA/ROAS guardrails and alerts.",
+      "name": "reports",
+      "help": "Marketing reports and saved reports (plan-gated).",
       "commands": [
         {
+          "name": "sources",
+          "help": "Show connected report sources and readiness.",
+          "method": "GET",
+          "path": "/api/reports/sources"
+        },
+        {
+          "name": "saved",
+          "help": "List saved reports.",
+          "method": "GET",
+          "path": "/api/reports/saved",
+          "table": {
+            "rows": "reports",
+            "columns": [
+              "id",
+              "name",
+              "kind",
+              "updated_at"
+            ]
+          }
+        },
+        {
+          "name": "get",
+          "help": "Show one saved report.",
+          "method": "GET",
+          "path": "/api/reports/saved/{report_id}",
+          "args": [
+            {
+              "name": "report_id",
+              "type": "int",
+              "help": "Saved report ID."
+            }
+          ]
+        },
+        {
+          "name": "marketing",
+          "help": "Run a ready-made marketing report. Counts against your daily report allowance.",
+          "method": "POST",
+          "path": "/api/reports/marketing",
+          "data": true,
+          "confirm": "Run the {report} report for {range}? It counts against your daily report allowance.",
+          "options": [
+            {
+              "flag": "report",
+              "default": "channel_performance",
+              "choices": [
+                "channel_performance",
+                "campaign_performance",
+                "performance_over_time",
+                "mmm_dataset",
+                "trend_performance",
+                "trend_demand",
+                "trend_briefs"
+              ],
+              "help": "Report family (default channel_performance)."
+            },
+            {
+              "flag": "range",
+              "default": "last_30_days",
+              "choices": [
+                "last_7_days",
+                "last_30_days",
+                "last_90_days",
+                "last_12_months",
+                "last_24_months",
+                "year_to_date",
+                "custom"
+              ],
+              "help": "Date range (default last_30_days)."
+            },
+            {
+              "flag": "granularity",
+              "choices": [
+                "day",
+                "week",
+                "month"
+              ],
+              "help": "Bucket size."
+            },
+            {
+              "flag": "platforms",
+              "type": "list",
+              "metavar": "A,B",
+              "help": "Comma-separated ad platforms."
+            },
+            {
+              "flag": "compare",
+              "type": "bool",
+              "help": "Include previous-period comparison."
+            },
+            {
+              "flag": "trend-scope",
+              "param": "trend_scope",
+              "choices": [
+                "watchlist",
+                "top",
+                "search"
+              ],
+              "help": "Trend scope for trend reports."
+            },
+            {
+              "flag": "trend-query",
+              "param": "trend_query",
+              "help": "Trend search phrase when trend-scope=search."
+            },
+            {
+              "flag": "category",
+              "help": "Optional category filter."
+            },
+            {
+              "flag": "limit",
+              "type": "int",
+              "help": "Row limit, 1-1000."
+            },
+            {
+              "flag": "from",
+              "param": "from",
+              "metavar": "DATE",
+              "help": "Start date (YYYY-MM-DD) for range=custom."
+            },
+            {
+              "flag": "to",
+              "param": "to",
+              "metavar": "DATE",
+              "help": "End date (YYYY-MM-DD) for range=custom."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "paid-media",
+      "help": "Paid media reads: overview, campaigns, guardrails, alerts, fatigue, retros, trend spend, creative matrix and targets.",
+      "commands": [
+        {
+          "name": "overview",
+          "help": "Show the paid media overview across connected ad accounts.",
+          "method": "GET",
+          "path": "/api/paid-media/overview",
+          "options": [
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
+          ]
+        },
+        {
+          "name": "campaigns",
+          "help": "List paid media campaigns with spend, delivery, conversions, CPA and ROAS.",
+          "method": "GET",
+          "path": "/api/paid-media/campaigns",
+          "options": [
+            {
+              "flag": "from",
+              "param": "from",
+              "metavar": "DATE",
+              "help": "Start date (YYYY-MM-DD)."
+            },
+            {
+              "flag": "to",
+              "param": "to",
+              "metavar": "DATE",
+              "help": "End date (YYYY-MM-DD); never after the last complete day."
+            },
+            {
+              "flag": "platform",
+              "help": "Optional ad platform filter."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
+          ],
+          "table": {
+            "rows": "campaigns",
+            "columns": [
+              "platform",
+              "campaign_name",
+              "spend",
+              "impressions",
+              "clicks",
+              "conversions",
+              "cpa",
+              "roas"
+            ]
+          }
+        },
+        {
+          "name": "campaign",
+          "help": "Show one campaign's daily series, ad groups and ads.",
+          "method": "GET",
+          "path": "/api/paid-media/campaigns/{platform}/{campaign_id}",
+          "args": [
+            {
+              "name": "platform",
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            },
+            {
+              "name": "campaign_id",
+              "help": "Campaign ID."
+            }
+          ],
+          "options": [
+            {
+              "flag": "account",
+              "param": "account_id",
+              "help": "Optional ad account ID."
+            },
+            {
+              "flag": "from",
+              "param": "from",
+              "metavar": "DATE",
+              "help": "Start date (YYYY-MM-DD)."
+            },
+            {
+              "flag": "to",
+              "param": "to",
+              "metavar": "DATE",
+              "help": "End date (YYYY-MM-DD)."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
+          ]
+        },
+        {
+          "name": "guardrails",
+          "help": "Evaluate profit guardrails for connected ad accounts and campaigns.",
+          "method": "GET",
+          "path": "/api/paid-media/guardrails",
+          "options": [
+            {
+              "flag": "window-days",
+              "param": "window_days",
+              "type": "int",
+              "help": "Lookback window in days."
+            },
+            {
+              "flag": "level",
+              "choices": [
+                "ad",
+                "ad_group",
+                "campaign"
+              ],
+              "help": "Entity level."
+            },
+            {
+              "flag": "platform",
+              "help": "Optional ad platform filter."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
+          ],
+          "table": {
+            "rows": "entries",
+            "columns": [
+              "platform",
+              "level",
+              "entity_id",
+              "verdict",
+              "spend"
+            ]
+          }
+        },
+        {
           "name": "targets",
-          "help": "List paid media CPA and ROAS targets.",
+          "help": "List saved paid media CPA and ROAS targets.",
           "method": "GET",
           "path": "/api/paid-media/targets",
-          "table": {"rows": "targets", "columns": ["platform", "account_id", "campaign_id", "target_cpa", "target_roas"]}
+          "options": [
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
+          ],
+          "table": {
+            "rows": "targets",
+            "columns": [
+              "platform",
+              "account_id",
+              "campaign_id",
+              "target_cpa",
+              "target_roas"
+            ]
+          }
         },
         {
           "name": "set-targets",
@@ -1066,30 +2914,222 @@
           "path": "/api/paid-media/targets",
           "data": true,
           "options": [
-            {"flag": "platform", "required": true, "choices": ["google_ads", "meta_ads", "tiktok_ads", "linkedin_ads", "microsoft_ads", "snapchat_ads", "pinterest_ads", "reddit_ads"], "help": "Ad platform."},
-            {"flag": "account", "param": "account_id", "required": true, "help": "Ad account ID."},
-            {"flag": "campaign", "param": "campaign_id", "help": "Optional campaign ID."},
-            {"flag": "target-cpa", "param": "target_cpa", "type": "float", "help": "Target cost per acquisition."},
-            {"flag": "target-roas", "param": "target_roas", "type": "float", "help": "Target return on ad spend."}
+            {
+              "flag": "platform",
+              "required": true,
+              "choices": [
+                "google_ads",
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads",
+                "microsoft_ads",
+                "snapchat_ads",
+                "pinterest_ads",
+                "reddit_ads"
+              ],
+              "help": "Ad platform."
+            },
+            {
+              "flag": "account",
+              "param": "account_id",
+              "required": true,
+              "help": "Ad account ID."
+            },
+            {
+              "flag": "campaign",
+              "param": "campaign_id",
+              "help": "Optional campaign ID."
+            },
+            {
+              "flag": "target-cpa",
+              "param": "target_cpa",
+              "type": "float",
+              "help": "Target cost per acquisition."
+            },
+            {
+              "flag": "target-roas",
+              "param": "target_roas",
+              "type": "float",
+              "help": "Target return on ad spend."
+            }
           ]
         },
         {
           "name": "alerts",
-          "help": "List paid media guardrail alerts.",
+          "help": "List paid media guardrail and anomaly alerts.",
           "method": "GET",
           "path": "/api/paid-media/alerts",
           "options": [
-            {"flag": "status", "choices": ["active", "acknowledged", "resolved"], "help": "Filter by alert status."},
-            {"flag": "limit", "type": "int", "help": "Maximum rows to return."}
+            {
+              "flag": "status",
+              "choices": [
+                "active",
+                "acknowledged",
+                "resolved"
+              ],
+              "help": "Filter by alert status."
+            },
+            {
+              "flag": "severity",
+              "help": "Filter by severity."
+            },
+            {
+              "flag": "platform",
+              "help": "Filter by platform."
+            },
+            {
+              "flag": "limit",
+              "type": "int",
+              "help": "Maximum rows to return."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
           ],
-          "table": {"rows": "alerts", "columns": ["id", "platform", "severity", "status", "message", "created_at"]}
+          "table": {
+            "rows": "alerts",
+            "columns": [
+              "id",
+              "platform",
+              "severity",
+              "status",
+              "title",
+              "last_seen_at"
+            ]
+          }
         },
         {
           "name": "acknowledge",
-          "help": "Acknowledge a paid media guardrail alert.",
+          "help": "Acknowledge a paid media alert.",
           "method": "POST",
           "path": "/api/paid-media/alerts/{id}/acknowledge",
-          "args": [{"name": "id", "type": "int", "help": "Alert ID (see 'paid-media alerts')."}]
+          "args": [
+            {
+              "name": "id",
+              "type": "int",
+              "help": "Alert ID (see 'paid-media alerts')."
+            }
+          ]
+        },
+        {
+          "name": "fatigue",
+          "help": "List creative fatigue scores per campaign or ad.",
+          "method": "GET",
+          "path": "/api/paid-media/fatigue",
+          "options": [
+            {
+              "flag": "level",
+              "choices": [
+                "campaign",
+                "ad"
+              ],
+              "help": "Entity level."
+            },
+            {
+              "flag": "window-days",
+              "param": "window_days",
+              "type": "int",
+              "help": "Lookback window in days."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
+          ]
+        },
+        {
+          "name": "retros",
+          "help": "List weekly paid media retros.",
+          "method": "GET",
+          "path": "/api/paid-media/retro"
+        },
+        {
+          "name": "retro",
+          "help": "Show one weekly paid media retro.",
+          "method": "GET",
+          "path": "/api/paid-media/retro/{week_start}",
+          "args": [
+            {
+              "name": "week_start",
+              "help": "Week start date (YYYY-MM-DD)."
+            }
+          ]
+        },
+        {
+          "name": "trend-spend",
+          "help": "Show trend-versus-spend matching.",
+          "method": "GET",
+          "path": "/api/paid-media/trend-spend",
+          "options": [
+            {
+              "flag": "trend",
+              "param": "trend_id",
+              "type": "int",
+              "help": "Optional trend ID."
+            },
+            {
+              "flag": "platform",
+              "help": "Optional ad platform filter."
+            },
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
+          ]
+        },
+        {
+          "name": "creative-matrix",
+          "help": "Show the creative matrix.",
+          "method": "GET",
+          "path": "/api/creative/matrix",
+          "options": [
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
+          ]
+        },
+        {
+          "name": "next-creative-test",
+          "help": "Show the next recommended creative test.",
+          "method": "GET",
+          "path": "/api/creative/matrix/next-test",
+          "options": [
+            {
+              "flag": "client",
+              "param": "client_id",
+              "help": "Scope to an agency client workspace."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clients",
+      "help": "Agency client workspaces. Pass --client ID (or client_id) on client-scoped reads and actions.",
+      "commands": [
+        {
+          "name": "list",
+          "aliases": [
+            "ls"
+          ],
+          "help": "List client workspaces.",
+          "method": "GET",
+          "path": "/api/org/clients/overview",
+          "table": {
+            "rows": "clients",
+            "columns": [
+              "id",
+              "name",
+              "pending_proposals",
+              "connected_platforms"
+            ]
+          }
         }
       ]
     },
@@ -1099,29 +3139,59 @@
       "commands": [
         {
           "name": "list",
-          "aliases": ["ls"],
+          "aliases": [
+            "ls"
+          ],
           "help": "List API keys for this account.",
           "method": "GET",
           "path": "/api/user/api-keys",
-          "table": {"rows": "", "columns": ["id", "name", "prefix", "last_used_at", "created_at"]}
+          "table": {
+            "rows": "",
+            "columns": [
+              "id",
+              "name",
+              "prefix",
+              "last_used_at",
+              "created_at"
+            ]
+          }
         },
         {
           "name": "create",
           "help": "Create a new API key (prints full_key once).",
           "method": "POST",
           "path": "/api/user/api-keys",
-          "args": [{"name": "name", "in": "body", "help": "Descriptive label for the API key."}],
+          "args": [
+            {
+              "name": "name",
+              "in": "body",
+              "help": "Descriptive label for the API key."
+            }
+          ],
           "options": [
-            {"flag": "permissions", "type": "list", "metavar": "A,B", "help": "Optional comma-separated permission scopes."}
+            {
+              "flag": "permissions",
+              "type": "list",
+              "metavar": "A,B",
+              "help": "Optional comma-separated permission scopes."
+            }
           ]
         },
         {
           "name": "revoke",
-          "aliases": ["rm"],
+          "aliases": [
+            "rm"
+          ],
           "help": "Revoke and delete an API key.",
           "method": "DELETE",
           "path": "/api/user/api-keys/{key_id}",
-          "args": [{"name": "key_id", "type": "int", "help": "API key ID (see 'api-keys list')."}],
+          "args": [
+            {
+              "name": "key_id",
+              "type": "int",
+              "help": "API key ID (see 'api-keys list')."
+            }
+          ],
           "confirm": "Revoke API key {key_id}? Anything using it will immediately fail."
         }
       ]
@@ -1131,21 +3201,61 @@
       "handler": "stream",
       "help": "Print live trend updates as JSON lines until interrupted.",
       "options": [
-        {"flag": "follow", "type": "list", "metavar": "A,B", "help": "Only these trend names."},
-        {"flag": "category", "help": "Only trends in this category."}
+        {
+          "flag": "follow",
+          "type": "list",
+          "metavar": "A,B",
+          "help": "Only these trend names."
+        },
+        {
+          "flag": "category",
+          "help": "Only trends in this category."
+        }
       ]
     },
     {
       "name": "api",
       "handler": "api",
       "help": "Call any API endpoint, like 'trendsagi api /api/trends -q limit=5'.",
-      "args": [{"name": "path", "help": "Endpoint path, e.g. /api/trends."}],
+      "args": [
+        {
+          "name": "path",
+          "help": "Endpoint path, e.g. /api/trends."
+        }
+      ],
       "options": [
-        {"flag": "method", "short": "X", "metavar": "METHOD", "help": "HTTP method (default GET, or POST when a body is given)."},
-        {"flag": "query", "short": "q", "type": "pairs", "metavar": "KEY=VALUE", "help": "Query parameter; repeat for more."},
-        {"flag": "field", "short": "f", "type": "pairs", "metavar": "KEY=VALUE", "help": "JSON body field; repeat for more. Values are parsed as JSON when they can be."},
-        {"flag": "data", "short": "d", "type": "json", "metavar": "JSON", "help": "JSON body, @file.json, or - for standard input."},
-        {"flag": "no-auth", "type": "flag", "help": "Send the request without the API key."}
+        {
+          "flag": "method",
+          "short": "X",
+          "metavar": "METHOD",
+          "help": "HTTP method (default GET, or POST when a body is given)."
+        },
+        {
+          "flag": "query",
+          "short": "q",
+          "type": "pairs",
+          "metavar": "KEY=VALUE",
+          "help": "Query parameter; repeat for more."
+        },
+        {
+          "flag": "field",
+          "short": "f",
+          "type": "pairs",
+          "metavar": "KEY=VALUE",
+          "help": "JSON body field; repeat for more. Values are parsed as JSON when they can be."
+        },
+        {
+          "flag": "data",
+          "short": "d",
+          "type": "json",
+          "metavar": "JSON",
+          "help": "JSON body, @file.json, or - for standard input."
+        },
+        {
+          "flag": "no-auth",
+          "type": "flag",
+          "help": "Send the request without the API key."
+        }
       ]
     }
   ]

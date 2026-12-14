@@ -1,7 +1,7 @@
 {
   "name": "trendsagi",
-  "version": "0.25.0",
-  "description": "TrendsAGI CLI: real-time trending topics with measured volume, velocity and growth, AI insights, recommendations, crisis alerts and read-only SQL from your terminal. For paid media, growth and AI agent workflows.",
+  "version": "0.26.0",
+  "description": "TrendsAGI CLI: real-time trending topics with measured volume, velocity and growth, AI insights, recommendations, crisis alerts, read-only SQL, paid-media reads, reporting and owner-approved agent actions from your terminal. For paid media, growth and AI agent workflows.",
   "keywords": [
     "trendsagi",
     "cli",
