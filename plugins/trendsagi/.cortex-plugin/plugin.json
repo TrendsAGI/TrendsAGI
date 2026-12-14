@@ -1,8 +1,8 @@
 {
   "name": "trendsagi",
   "displayName": "TrendsAGI",
-  "version": "1.4.0",
-  "description": "Live trend intelligence for paid media and growth teams in Snowflake Cortex Code: trending topics, trend trajectories, audience insights and evidence-backed recommendations from the hosted TrendsAGI MCP server. Read-only.",
+  "version": "1.5.0",
+  "description": "Live trend intelligence for paid media and growth teams in Snowflake Cortex Code: trending topics, trend trajectories, audience insights, recommendations, watchlists, reporting and owner-approved action requests from the hosted TrendsAGI MCP server.",
   "author": {
     "name": "TrendsAGI",
     "email": "contact@trendsagi.com",
@@ -24,7 +24,6 @@
     "mcp server",
     "trend data"
   ],
-  "logo": "assets/logo.png",
   "skills": [
     "./skills"
   ],

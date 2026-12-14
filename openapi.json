@@ -3,7 +3,7 @@
   "info": {
     "title": "TrendsAGI API",
     "version": "0.26.0",
-    "description": "REST API for measured trending-topic volume, velocity and growth, AI-generated trend insights, recommendations, alerts, paid-media reporting, integrations and owner-approved agent actions. A free Developer plan includes 100 API calls per day; paid plans raise the limits. Documentation: https://trendsagi.com/api-docs",
+    "description": "REST API for measured trending-topic volume, velocity and growth, AI-generated trend insights, recommendations, alerts, paid-media reporting, integrations and owner-approved agent actions (with optional owner-enabled headless auto-apply). A free Developer plan includes 100 API calls per day; paid plans raise the limits. Documentation: https://trendsagi.com/api-docs",
     "termsOfService": "https://trendsagi.com/terms",
     "contact": {
       "name": "TrendsAGI",
@@ -7343,7 +7343,7 @@
         ],
         "operationId": "listAgentActions",
         "summary": "List agent action requests",
-        "description": "Lists pending and decided agent action requests. Approve or reject are browser-session only.",
+        "description": "Lists pending and decided agent action requests. Approve or reject are browser-session only. GET is available to scoped connector keys; POST creates a request, which auto-applies only when the account owner enabled Headless agent actions.",
         "responses": {
           "200": {
             "description": "OK"
@@ -7376,7 +7376,7 @@
         ],
         "operationId": "createAgentAction",
         "summary": "Create a pending agent action request",
-        "description": "Validates one action, stores an exact preview and returns approval_url. Nothing changes until the signed-in owner approves it in the app.",
+        "description": "Validates one action, stores an exact preview and returns approval_url. By default nothing changes until the signed-in owner approves it in the app; if the account owner enabled Headless agent actions, a newly created API-key request executes immediately as the owner and returns status completed or failed with the result and auto_approved: true.",
         "responses": {
           "200": {
             "description": "OK"
@@ -8186,6 +8186,109 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/user/agent-connect-callout/dismiss": {
+      "post": {
+        "tags": [
+          "Agent Actions"
+        ],
+        "operationId": "dismissAgentConnectCallout",
+        "summary": "Dismiss the connect-an-agent reminder permanently",
+        "description": "Remembers the signed-in account owner's choice not to show the connect-an-agent reminder after future sign-ins. Browser-session only.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "agent_connect_callout_dismissed": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user/agent-settings": {
+      "get": {
+        "tags": [
+          "Agent Actions"
+        ],
+        "operationId": "getAgentSettings",
+        "summary": "Read agent action approval settings",
+        "description": "Returns whether connected agents must wait for owner approval or may auto-apply supported action requests (Headless agent actions). Off by default.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "auto_approve_actions": {
+                      "type": "boolean"
+                    },
+                    "approval_required": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Agent Actions"
+        ],
+        "operationId": "updateAgentSettings",
+        "summary": "Enable or disable Headless agent actions",
+        "description": "Browser-session only: API keys cannot change the setting that constrains them. When auto_approve_actions is true, newly created action requests from API-key connections apply immediately as the signed-in owner; browser-created and existing pending requests still require approval, and budgets, bids and campaign status never change.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "auto_approve_actions"
+                ],
+                "properties": {
+                  "auto_approve_actions": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "auto_approve_actions": {
+                      "type": "boolean"
+                    },
+                    "approval_required": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

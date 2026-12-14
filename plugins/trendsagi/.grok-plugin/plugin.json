@@ -1,7 +1,7 @@
 {
   "name": "trendsagi",
-  "version": "1.4.0",
-  "description": "Live trend intelligence for paid media and growth teams, via the hosted TrendsAGI MCP server at api.trendsagi.com. Find topics accelerating in your market before auctions get crowded, check whether a trend is still rising before committing budget, pull audience and marketing angles into ad copy, and act on evidence-backed recommendations. Read-only; sign in with your TrendsAGI account on first connect.",
+  "version": "1.5.0",
+  "description": "Live trend intelligence for paid media and growth teams, via the hosted TrendsAGI MCP server at api.trendsagi.com. Find topics accelerating in your market before auctions get crowded, check whether a trend is still rising before committing budget, pull audience and marketing angles into ad copy, act on evidence-backed recommendations, and prepare owner-approved action requests for watchlists, reports and ad targeting. Sign in with your TrendsAGI account on first connect.",
   "author": {
     "name": "TrendsAGI",
     "email": "contact@trendsagi.com",
@@ -16,18 +16,18 @@
     "trendsagi trends",
     "trendsagi paid media"
   ],
-  "logo": "assets/logo.png",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "TrendsAGI",
-    "shortDescription": "Target rising demand: live trend velocity, audiences and ad angles for paid media teams.",
-    "longDescription": "TrendsAGI measures what is trending across social platforms in real time and turns it into evidence-backed recommendations. Ask Grok what is accelerating in your category, whether a trend is still rising or already fading before you move budget, which audiences and themes sit behind it, and which marketing angles to test - answered with TrendsAGI measurements, not guesses. Tools are read-only, count toward your plan's API limits, and each connection can be revoked from Profile > API Keys.",
+    "shortDescription": "Target rising demand: live trend intelligence, audiences and approved ad actions for paid media teams.",
+    "longDescription": "TrendsAGI measures what is trending across social platforms in real time and turns it into evidence-backed recommendations. Ask Grok what is accelerating in your category, whether a trend is still rising or already fading before you move budget, which audiences and themes sit behind it, and which marketing angles to test - answered with TrendsAGI measurements, not guesses. Read tools are read-only; write-like tools prepare exact owner-approved requests for watchlists, reports and ad targeting (or apply immediately only if you enable Headless agent actions in TrendsAGI). Tools count toward your plan's API limits, plan-gated data returns a preview with an upgrade link, and each connection can be revoked from Profile > API Keys.",
     "developerName": "TrendsAGI",
     "category": "Productivity",
     "capabilities": [
       "Interactive",
-      "Read"
+      "Read",
+      "Write"
     ],
     "websiteURL": "https://trendsagi.com",
     "privacyPolicyURL": "https://trendsagi.com/privacy",

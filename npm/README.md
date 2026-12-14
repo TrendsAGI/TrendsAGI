@@ -63,7 +63,7 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | `sql`, `schema` | One read-only PostgreSQL SELECT over your data, and the tables it can read |
 | `tools`, `find` | The agent tools (`list`, `call`), and whether TrendsAGI can do a task |
 | `webhooks` | Create, change, test and run signed webhooks |
-| `actions` | `list`, `get`, `create`, `cancel` agent approval-queue requests |
+| `actions` | `list`, `get`, `create`, `cancel` agent approval-queue requests (auto-applied when the owner enabled Headless agent actions) |
 | `reports`, `paid-media`, `clients` | Reporting, paid-media reads/guardrails and client workspaces |
 | `ads` | Connected ad platforms: `providers`, `connect`, `mode`, `sync`, `resources`, `preview`, `apply`, `streams`, `report`, `report-export` |
 | `integrations` | `availability`, `status`, `health`, `value`, `slack-*`, `meta-capi-*` |

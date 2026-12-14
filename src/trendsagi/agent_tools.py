@@ -1026,6 +1026,14 @@ class TrendsAGITools:
                 parameters=_schema({"action_id": {"type": "integer", "minimum": 1}}, ["action_id"]),
                 handler=lambda action_id: c.get_agent_action(int(action_id)),
             ),
+            AgentTool(
+                name="get_agent_settings",
+                title="Get agent action settings",
+                description="Read whether this account requires owner approval for agent action requests or has enabled headless auto-apply.",
+                parameters=_schema({}),
+                handler=lambda: c.get_agent_settings(),
+                untrusted_output=False,
+            ),
             # -- Opt-in write tools (require allow_writes=True) ----------
             AgentTool(
                 name="get_integration_connect_url",
@@ -1244,10 +1252,11 @@ class TrendsAGITools:
                 name="create_agent_action",
                 title="Request an account action for owner approval",
                 description=(
-                    "Create a pending action request in the approval queue. Nothing changes until the signed-in "
-                    "owner approves the returned approval_url in TrendsAGI. Supported types include watchlist.add, "
-                    "watchlist.remove, report.run, ad.apply_targeting, ad.selection.update, ad.auto_apply and "
-                    "ad.proposal.decision."
+                    "Create an action request in the approval queue. By default nothing changes until the signed-in "
+                    "owner approves the returned approval_url in TrendsAGI; if the owner enabled Headless agent actions "
+                    "for the account, a new API-key request applies immediately and returns status completed or failed "
+                    "with the result. Supported types include watchlist.add, watchlist.remove, report.run, "
+                    "ad.apply_targeting, ad.selection.update, ad.auto_apply and ad.proposal.decision."
                 ),
                 parameters=_schema({
                     "action_type": {"type": "string"},

@@ -1578,10 +1578,13 @@ class TrendsAGIClient:
         idempotency_key: Optional[str] = None,
         client_id: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Create a pending action request for the signed-in owner to approve.
+        """Create an action request for the signed-in owner to approve.
 
         Nothing changes until the owner opens the returned ``approval_url`` in
         TrendsAGI and approves it. Approve/reject are browser-session only.
+        If the owner explicitly enabled Headless agent actions for the account,
+        a newly created API-key request applies immediately and returns
+        ``status: "completed"`` (or ``"failed"``) with ``auto_approved: true``.
         """
         payload: Dict[str, Any] = {"action_type": action_type, "params": params or {}}
         if idempotency_key:
@@ -1593,6 +1596,29 @@ class TrendsAGIClient:
     def cancel_agent_action(self, action_id: int) -> Dict[str, Any]:
         """Cancel a pending agent action request."""
         return self._request('POST', f'/api/agent/actions/{action_id}/cancel')
+
+    def get_agent_settings(self) -> Dict[str, Any]:
+        """Read whether connected agents require owner approval or auto-apply.
+
+        Returns ``{"auto_approve_actions": bool, "approval_required": bool}``.
+        Off by default. The setting can only be changed from a signed-in browser
+        session in TrendsAGI (Agent actions or Profile > API Keys).
+        """
+        return self._request('GET', '/api/user/agent-settings')
+
+    def set_agent_auto_approve(self, enabled: bool) -> Dict[str, Any]:
+        """Turn Headless agent actions on or off for this account.
+
+        Browser-session only: API keys are refused by the API. When enabled,
+        newly created action requests from API-key connections apply
+        immediately as the owner; browser-created and existing pending requests
+        still wait for approval.
+        """
+        return self._request('PUT', '/api/user/agent-settings', json={'auto_approve_actions': bool(enabled)})
+
+    def dismiss_agent_connect_callout(self) -> Dict[str, Any]:
+        """Hide the connect-an-agent reminder after future sign-ins (browser session only)."""
+        return self._request('POST', '/api/user/agent-connect-callout/dismiss')
 
     # --- Paid media and reporting reads ---
 

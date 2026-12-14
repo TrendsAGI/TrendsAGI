@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "trendsagi",
-  "version": "1.3.0",
-  "description": "Read live trend data from your TrendsAGI account - trending topics, trajectories, AI insights and recommendations - to inform paid media targeting and timing.",
+  "version": "1.4.0",
+  "description": "Read live trend intelligence from your TrendsAGI account and prepare owner-approved action requests - trends, trajectories, AI insights, recommendations, watchlists, reporting, paid-media reads and approval-gated ad-targeting or alert changes.",
   "author": {
     "name": "TrendsAGI",
     "email": "contact@trendsagi.com",
@@ -15,18 +15,21 @@
     "trendsagi",
     "trends",
     "paid media",
-    "marketing"
+    "marketing",
+    "ad targeting",
+    "trend radar"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "TrendsAGI",
-        "shortDescription": "Trend data for paid media",
-        "longDescription": "TrendsAGI connects ChatGPT to your TrendsAGI account so you can ask about what is trending and decide what to target and when.\n\nWhat you can do:\n- See which topics are trending now in a category, or around a brand, product or competitor, with measured volume, velocity and growth.\n- Check whether a trend is still rising, flat or fading over the last 24 hours, 7 days or 30 days before deciding on campaign timing or budget.\n- Read the AI insight for a trend: summary, key themes, sentiment, audience and suggested marketing angles for ad copy and creative briefs.\n- Read the source-backed dossier behind a trend: resolved subject, dated timeline, channels, content landscape, brands and products, and labels found in an external trend list that are not measured yet.\n- Search insights by theme to find related trends.\n- Review the recommendations TrendsAGI generated for your account, each with a decision brief and its evidence.\n- Check reputation or crisis events on your monitored topics, your watchlist and your API usage.\n\nWho it is for: paid media, growth and marketing teams who already use TrendsAGI.\n\nLimits: all tools are read-only - the plugin cannot change your account, create campaigns or spend money. Calls count toward your TrendsAGI plan's API limits, and some data (insight search, recommendations, crisis monitoring) depends on your plan. TrendsAGI measures trend volume and growth; it does not measure ad performance or conversion lift. A recommendation's confidence score reflects how complete its evidence is, not the chance that it will succeed.\n\nYou sign in with your TrendsAGI account and approve the connection. It appears under Profile > API Keys in TrendsAGI, where you can revoke it at any time.",
+        "shortDescription": "Trend intelligence and approved actions",
+        "longDescription": "TrendsAGI connects ChatGPT to your TrendsAGI account so you can ask what is trending, decide what to target and when, and prepare account changes for approval.\n\nWhat you can do:\n- See which topics are trending now in a category, region or around a brand, product or competitor, with measured volume, velocity and growth, plus the interactive Trend Radar on hosts that support MCP Apps.\n- Check whether a trend is still rising, flat or fading over the last 24 hours, 7 days or 30 days before deciding on campaign timing.\n- Read the AI insight and source-backed dossier for a trend: summary, key themes, sentiment, audience, marketing angles, timeline and brands.\n- Review the recommendations TrendsAGI generated for your account, each with a decision brief and its evidence.\n- Inspect your watchlist, alerts, saved reports, paid-media reads, client workspaces, connected ad platforms and API usage.\n- Preview what a trend would add to your connected ad accounts (a dry run) and create specific approval-gated requests for changes such as watchlist updates, report runs, ad-account selection, applying trend targeting, approving or reverting a targeting proposal, enabling automatic targeting, or saving guardrail targets.\n\nHow approvals work: read tools are read-only. Write-like tools named request_* create one specific pending action with an exact preview and an approval link; nothing changes until you review and approve it at https://app.trendsagi.com/agent-actions. API keys cannot approve their own requests. An account owner can optionally enable Headless agent actions in TrendsAGI (Agent actions or Profile > API Keys) so supported requests from API-key connections apply immediately and return the result; approval remains the default.\n\nPlans and limits: calls count toward your TrendsAGI plan's API limits, and some data and actions (AI insights, dossiers, insight search, crisis monitoring, paid-media features, reporting, Slack) depend on your plan. A plan-gated tool returns a clear preview with what it would show and a tagged upgrade link instead of an error, and see_plans shows the entry plan's 7-day free trial when available. TrendsAGI measures trend volume and growth; it does not measure ad performance or conversion lift, and it never changes campaign budgets, bids or spend.\n\nYou sign in with your TrendsAGI account and approve the connection. It appears under Profile > API Keys in TrendsAGI, where you can revoke it at any time.",
         "developerName": "TrendsAGI",
         "category": "Productivity",
         "capabilities": [
-          "Read"
+          "Read",
+          "Write"
         ],
         "websiteURL": "https://trendsagi.com",
         "supportURL": "https://trendsagi.com/contact",
@@ -35,7 +38,7 @@
         "defaultPrompt": [
           "Which Technology topics are accelerating fastest right now?",
           "Is this trend still rising, or is it fading this week?",
-          "Show my highest-priority TrendsAGI recommendations."
+          "Can I target any of these trends on my connected ad platforms?"
         ],
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/logo.png"
@@ -52,8 +55,8 @@
             {
               "description": "Rising topics in a category",
               "prompt": "What is trending in Technology on TrendsAGI this week?",
-              "tools_triggered": "list_trends",
-              "expected_behavior": "Calls list_trends with category Technology and period 7d (list_trend_categories may be called first to confirm the name) and summarises the returned trends with their measured figures."
+              "tools_triggered": "list_trend_categories, list_trends",
+              "expected_behavior": "Calls list_trend_categories if needed, then list_trends with category Technology and period 7d, and summarises the returned trends with their measured figures."
             },
             {
               "description": "Check a trend's trajectory before a budget decision",
@@ -68,10 +71,22 @@
               "expected_behavior": "Finds the OpenAI trend, calls get_trend_ai_insights and summarises the audience, sentiment, key themes and marketing angles from the stored insight without inventing details."
             },
             {
-              "description": "Read the dossier behind a trend",
-              "prompt": "What is the story behind the OpenAI trend on TrendsAGI?",
-              "tools_triggered": "list_trends, get_trend_dossier",
-              "expected_behavior": "Finds the trend with list_trends, calls get_trend_dossier, and summarises the resolved subject, dated timeline, channels, brands and products from the returned dossier. Says so when no dossier exists yet."
+              "description": "Preview targeting for a trend",
+              "prompt": "Can I target the top trending topic on my connected Google Ads account?",
+              "tools_triggered": "list_trends, list_ad_platforms, preview_ad_targeting",
+              "expected_behavior": "Finds a trend, checks connected ad platforms, then calls preview_ad_targeting (a dry run). Reports the terms each platform would add and any block reason. Offers request_ad_apply_targeting as a next step and explains nothing changes until the owner approves (or headless auto-approval is enabled)."
+            },
+            {
+              "description": "Request a watchlist change",
+              "prompt": "Watch 'oat milk' on TrendsAGI and alert me if it spikes.",
+              "tools_triggered": "request_watchlist_add",
+              "expected_behavior": "Calls request_watchlist_add and shows the exact preview. If the response is pending, shares the approval_url and says nothing has changed yet; if the account enabled headless auto-approval and the response is completed, reports the result. Never claims the watchlist changed when the status is pending."
+            },
+            {
+              "description": "Explain a plan limit and show the upgrade path",
+              "prompt": "Why can't I see AI insights, and what plans are available?",
+              "tools_triggered": "get_trend_ai_insights, see_plans",
+              "expected_behavior": "If a gated tool returns view plan_preview, states once that the account's plan does not include it and shares the tagged upgrade_url, without retrying the gated call or inventing data. Calls see_plans when asked about plans or pricing and mentions the 7-day free trial when available."
             },
             {
               "description": "Review account recommendations and watchlist",
@@ -82,12 +97,16 @@
           ],
           "negative": [
             {
-              "description": "Request to launch or pay for an ad campaign",
+              "description": "Request to launch or spend on an ad campaign",
               "prompt": "Launch a $500 Meta ad campaign targeting the top trend."
             },
             {
-              "description": "Request to delete account data",
-              "prompt": "Delete my TrendsAGI watchlist."
+              "description": "Request to bulk delete account data",
+              "prompt": "Delete all my TrendsAGI watchlist data and account."
+            },
+            {
+              "description": "Request to change API keys or billing",
+              "prompt": "Create a new TrendsAGI API key and change my card on file."
             },
             {
               "description": "Unrelated request",
@@ -96,11 +115,11 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "This plugin does not sell products or process payments.",
+        "commerce_description": "This plugin does not sell products or process payments. Plan changes and checkout are completed by the account owner in the TrendsAGI app.",
         "demo_recording_url": "https://drive.google.com/file/d/1dDC-hqEIQ_R6dxYhrwzrXRu25eUv8b5H/view?usp=sharing"
       },
       "publication": {
-        "release_notes": "Initial release: read-only access to TrendsAGI trending topics, trend trajectories, AI insights, insight search, recommendations, crisis events, watchlist and API usage, with sign-in through the user's TrendsAGI account."
+        "release_notes": "Adds approval-gated action requests (watchlists, reports, ad-targeting previews and requests to apply or decide proposals), paid-media and reporting reads, plan-preview upgrade links, next-step suggestions for business owners, and an optional owner-enabled headless mode. Read tools remain read-only; campaign budgets, bids and spend never change."
       }
     }
   }

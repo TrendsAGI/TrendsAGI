@@ -31,6 +31,8 @@ All notable changes to the official TrendsAGI Python client are documented here.
     `clients list`, and `integrations slack-settings`.
   - `TrendsAGITools` adds paid-media, reporting, client and action-queue read tools, plus opt-in `create_agent_action`; `list_paid_media_alerts` accepts severity, platform and client_id.
   - `update_slack_settings` now sends `send_new_trend_alerts` and still accepts the older `notifications_enabled` keyword; `SlackStatus` exposes `send_new_trend_alerts`.
+  - New `TrendsAGIClient` methods `get_agent_settings`, `set_agent_auto_approve` and `dismiss_agent_connect_callout`; local tools add read-only `get_agent_settings`.
+  - Hosted MCP `1.14.0`: results include business-owner `next_steps` cues, plan previews carry a clear upgrade path, and account owners can opt into **Headless agent actions** (Agent actions or Profile > API Keys) so supported new API-key requests apply immediately. Approval stays the default.
 
 ### Removed
 
@@ -39,8 +41,8 @@ All notable changes to the official TrendsAGI Python client are documented here.
 
 ### Changed
 
-- Bundled skills, README and OpenAPI now describe the hosted approval queue: `request_*` tools create a pending action with an `approval_url`, and the signed-in owner approves or rejects it at `https://app.trendsagi.com/agent-actions`. New hosted connector keys are scoped to reads plus `actions:request`; existing API keys and CLI logins keep their existing authority.
-- MCP registry metadata (`server.json`) bumped to `1.13.0`; Python SDK (`pyproject.toml`) and npm CLI (`npm/package.json`) aligned at `0.26.0`.
+- Bundled skills, README, plugin manifests and OpenAPI now describe the hosted approval queue plus the owner opt-in for headless auto-apply: `request_*` tools create a pending action with an `approval_url` by default, and the signed-in owner approves or rejects it at `https://app.trendsagi.com/agent-actions`. New hosted connector keys are scoped to reads plus `actions:request`; existing API keys and CLI logins keep their existing authority. Plugin metadata no longer calls the connector read-only and the OpenAI/Claude plugin manifests are bumped for republishing.
+- MCP registry metadata (`server.json`) bumped to `1.14.0`; Python SDK (`pyproject.toml`) and npm CLI (`npm/package.json`) aligned at `0.26.0`.
 
 ## [0.25.0] - 2026-12-13
 

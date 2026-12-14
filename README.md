@@ -21,7 +21,7 @@ Real-time trend intelligence for your code and your AI agents: what is trending 
 | **Cursor Agent SDK** | A ready agent project in [`agent-sdk/`](agent-sdk/): one connection file gives an Agent SDK agent every hosted tool |
 | **Browser agents (WebMCP)** | Signed in to app.trendsagi.com, your browser's agent gets the same tools ([`webmcp/`](webmcp/)) |
 | **Local MCP server** | `trendsagi mcp`, the same tools over stdio, sharing the CLI login |
-| **Plugins** | Claude, Grok, Cursor and Snowflake Cortex Code plugin in [`plugins/trendsagi`](plugins/trendsagi), Gemini CLI extension at the repo root |
+| **Plugins** | Claude, OpenAI/ChatGPT, Grok, Cursor and Snowflake Cortex Code plugin in [`plugins/trendsagi`](plugins/trendsagi) and [`openai/trendsagi`](openai/trendsagi), Gemini CLI extension at the repo root |
 | **Ad execution** | Executors that preview, then apply, Google, Meta, TikTok and LinkedIn ad changes from your own infrastructure |
 
 ## Install
@@ -104,7 +104,7 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | `ask` | Ask TrendsAGI across filtered trends, integrations, and workspace setup |
 | `tools` `list` `call`, `find` | The agent tools, and whether TrendsAGI can do a task |
 | `webhooks` | Create, change, test and run signed webhooks |
-| `actions` `list` `get` `create` `cancel` | Agent approval queue: inspect or request a change for owner approval in the app |
+| `actions` `list` `get` `create` `cancel` | Agent approval queue: inspect or request a change for owner approval in the app (or immediate apply when the owner enabled Headless agent actions) |
 | `reports` `sources` `saved` `marketing` | Marketing reports and saved reports (plan-gated) |
 | `paid-media` `overview` `campaigns` `guardrails` `alerts` `fatigue` `retros` `trend-spend` `creative-matrix` | Paid media reads, guardrails and targets |
 | `clients` `list` | Agency client workspaces |

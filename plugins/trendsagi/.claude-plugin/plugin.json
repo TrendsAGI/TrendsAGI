@@ -1,8 +1,8 @@
 {
   "name": "trendsagi",
   "displayName": "TrendsAGI",
-  "version": "1.4.0",
-  "description": "Live trend intelligence for paid media and growth teams, with an interactive Trend Radar that opens beside the conversation: trending topics, trajectories, paid-targeting eligibility, ad-targeting dry runs on your connected ad platforms, audience insights and evidence-backed recommendations from your TrendsAGI account, via the hosted TrendsAGI MCP server. Read-only.",
+  "version": "1.5.0",
+  "description": "Live trend intelligence for paid media and growth teams, with an interactive Trend Radar beside the conversation: trending topics, trajectories, paid-targeting eligibility and dry runs, audience insights, recommendations, watchlists and reports from your TrendsAGI account. Write-like tools create owner-approved action requests by default, with an optional owner-enabled headless mode; plans and upgrades are handled in the app.",
   "author": {
     "name": "TrendsAGI",
     "email": "contact@trendsagi.com",
@@ -21,6 +21,7 @@
     "trendsagi trends",
     "trendsagi paid media",
     "trendsagi trend radar",
-    "trendsagi ad targeting"
+    "trendsagi ad targeting",
+    "action approvals"
   ]
 }

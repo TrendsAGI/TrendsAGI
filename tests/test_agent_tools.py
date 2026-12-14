@@ -414,9 +414,22 @@ def test_paid_media_reporting_clients_and_action_queue_tools():
         "get_paid_media_retro", "list_trend_spend", "get_paid_media_targets",
         "get_creative_matrix", "get_next_creative_test", "list_report_sources",
         "list_saved_reports", "get_saved_report", "list_clients",
-        "list_agent_actions", "get_agent_action",
+        "list_agent_actions", "get_agent_action", "get_agent_settings",
     }
     assert expected <= set(tools.names)
+
+    client._request = MagicMock(return_value={"auto_approve_actions": False, "approval_required": True})
+    tools.call("get_agent_settings", {})
+    assert client._request.call_args.args == ("GET", "/api/user/agent-settings")
+
+    client._request = MagicMock(return_value={"auto_approve_actions": True, "approval_required": False})
+    assert client.set_agent_auto_approve(True)["auto_approve_actions"] is True
+    assert client._request.call_args.args == ("PUT", "/api/user/agent-settings")
+    assert client._request.call_args.kwargs["json"] == {"auto_approve_actions": True}
+
+    client._request = MagicMock(return_value={"agent_connect_callout_dismissed": True})
+    client.dismiss_agent_connect_callout()
+    assert client._request.call_args.args == ("POST", "/api/user/agent-connect-callout/dismiss")
 
     client._request = MagicMock(return_value={"campaigns": []})
     tools.call("list_paid_media_campaigns", {"from_date": "2026-11-01", "to_date": "2026-11-30", "platform": "meta_ads", "client_id": "7"})
