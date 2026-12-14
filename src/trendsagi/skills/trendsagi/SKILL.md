@@ -84,14 +84,12 @@ Cite the source and observation time. Separate what was known then from later ch
 3. Summarise the rows; do not paste a large table into the answer unless the
    user asked for it.
 
-**Which products or Meta Trends are breaking out?**
+**Which products are breaking out?**
 1. Call `list_trending_products` (with `geo`, `category`, `lifecycle`, or
    `product_type`) to find emerging physical products and software launches, and
    `get_product` for full product evidence (search demand, TikTok videos, ads).
-2. Call `list_meta_trends` (with `commercial_only: true` when looking for
-   commercial opportunities) to see macro theme clusters linking multiple trends
-   and products. Only report search volume, CPC, or TikTok views when non-zero
-   measurements are present; never invent missing demand metrics.
+   Only report search volume, CPC, or TikTok views when non-zero measurements are
+   present; never invent missing demand metrics.
 
 **No tool seems to fit or cross-domain workspace question**
 1. Call `ask_workspace` for cross-domain questions (e.g. what is trending in a specific country + category, brand momentum, or how to configure an integration in the workspace). On the hosted read-only MCP connection, `ask_workspace` runs strictly read-only.

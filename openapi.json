@@ -7748,7 +7748,7 @@
     "/api/products": {
       "get": {
         "tags": [
-          "Products & Meta Trends"
+          "Products & Deep Dives"
         ],
         "operationId": "listProducts",
         "summary": "List tracked emerging products and software launches.",
@@ -7777,7 +7777,7 @@
     },
     "/api/products/{product_id}": {
       "get": {
-        "tags": ["Products & Meta Trends"],
+        "tags": ["Products & Deep Dives"],
         "operationId": "getProduct",
         "summary": "Get full details for one tracked product.",
         "description": "Returns the product snapshot, cached search volume/CPC, search interest curve, related keywords, TikTok video evidence, Meta/TikTok ads, and related trends.",
@@ -7793,7 +7793,7 @@
     },
     "/api/products/{product_id}/search-volume": {
       "post": {
-        "tags": ["Products & Meta Trends"],
+        "tags": ["Products & Deep Dives"],
         "operationId": "checkProductSearchVolume",
         "summary": "Fetch 30-day cached or live Google Search Volume and CPC for a product.",
         "parameters": [
@@ -7820,7 +7820,7 @@
     },
     "/api/products/{product_id}/deep-dive": {
       "post": {
-        "tags": ["Products & Meta Trends"],
+        "tags": ["Products & Deep Dives"],
         "operationId": "deepDiveProduct",
         "summary": "Run a credit-backed Deep Dive for a tracked product.",
         "description": "Reserves 1 Deep Dive credit (automatically refunded if zero external sources return data) and pulls Google Search Volume/CPC, Search Interest curve, related commercial keywords, TikTok videos, and live Meta & TikTok ads.",
@@ -7833,54 +7833,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "geo": {"type": "string", "default": "US"}
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {"description": "Successful response", "content": {"application/json": {"schema": {"type": "object"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "429": {"$ref": "#/components/responses/RateLimited"}
-        }
-      }
-    },
-    "/api/meta-trends": {
-      "get": {
-        "tags": ["Products & Meta Trends"],
-        "operationId": "listMetaTrends",
-        "summary": "List macro trend clusters (Meta Trends).",
-        "parameters": [
-          {"name": "q", "in": "query", "schema": {"type": "string"}},
-          {"name": "category", "in": "query", "schema": {"type": "string"}},
-          {"name": "commercial_only", "in": "query", "schema": {"type": "boolean"}},
-          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 60}},
-          {"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0}}
-        ],
-        "responses": {
-          "200": {"description": "Successful response", "content": {"application/json": {"schema": {"type": "object"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "429": {"$ref": "#/components/responses/RateLimited"}
-        }
-      }
-    },
-    "/api/meta-trends/deep-dive": {
-      "post": {
-        "tags": ["Products & Meta Trends"],
-        "operationId": "deepDiveMetaTrend",
-        "summary": "Run a credit-backed Deep Dive for a Meta Trend cluster.",
-        "description": "Reserves 1 Deep Dive credit (automatically refunded if zero external sources return data).",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["label"],
-                "properties": {
-                  "id": {"type": "integer"},
-                  "label": {"type": "string"},
                   "geo": {"type": "string", "default": "US"}
                 }
               }

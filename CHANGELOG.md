@@ -2,6 +2,16 @@
 
 All notable changes to the official TrendsAGI Python client are documented here.
 
+## [Unreleased]
+
+### Removed
+
+- **Meta Trends retired from the SDK, CLI, OpenAPI and MCP tools.**
+  - Removed `list_meta_trends` and `deep_dive_meta_trend` from
+    `TrendsAGIClient`, `TrendsAGITools`, `openapi.json`, bundled skills, and the
+    Python/npm CLI `meta-trends` command.
+  - Products, Search Volume and Product Deep Dives are unchanged.
+
 ## [0.25.0] - 2026-12-13
 
 ### Added

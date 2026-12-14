@@ -569,7 +569,7 @@ class TrendsAGIClient:
         response_data = self._request('POST', f'/api/trends/{trend_id}/analyze', json=payload)
         return models.AnalysisResponse.model_validate(response_data)
 
-    # --- Products & Meta Trends Methods ---
+    # --- Products & Deep Dives Methods ---
 
     def list_products(
         self,
@@ -653,50 +653,6 @@ class TrendsAGIClient:
             raise ValueError("product_id must be positive")
         code = (geo or "US").strip().upper() or "US"
         return self._request('POST', f'/api/products/{pid}/deep-dive', json={"geo": code})
-
-    def list_meta_trends(
-        self,
-        q: Optional[str] = None,
-        category: Optional[str] = None,
-        commercial_only: bool = False,
-        limit: int = 24,
-        offset: int = 0,
-    ) -> Dict[str, Any]:
-        """
-        List macro trend clusters (Meta Trends) connecting multi-signal topics.
-        """
-        params: Dict[str, Any] = {
-            "limit": max(1, min(int(limit), 60)),
-            "offset": max(0, int(offset)),
-        }
-        if q:
-            params["q"] = q
-        if category:
-            params["category"] = category
-        if commercial_only:
-            params["commercial_only"] = "true"
-        return self._request('GET', '/api/meta-trends', params=params)
-
-    def deep_dive_meta_trend(
-        self,
-        label: str,
-        meta_trend_id: Optional[int] = None,
-        geo: str = "US",
-    ) -> Dict[str, Any]:
-        """
-        Run a credit-backed Deep Dive for a Meta Trend cluster (reserves 1 Deep Dive credit;
-        automatically refunded if zero external sources return usable data).
-        """
-        normalized_label = (label or "").strip()
-        if not normalized_label:
-            raise ValueError("label must not be empty")
-        payload: Dict[str, Any] = {
-            "label": normalized_label,
-            "geo": (geo or "US").strip().upper() or "US",
-        }
-        if meta_trend_id is not None and int(meta_trend_id) > 0:
-            payload["id"] = int(meta_trend_id)
-        return self._request('POST', '/api/meta-trends/deep-dive', json=payload)
 
     def get_deep_dive_credits(self) -> Dict[str, Any]:
         """Read the account's Deep Dive & AI credit balance."""

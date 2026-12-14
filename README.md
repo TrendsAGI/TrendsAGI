@@ -75,8 +75,6 @@ trendsagi trends regions         # active regions with recent measured volume
 trendsagi trends list --region US --category Technology --sort velocity --limit 10
 trendsagi products list --geo US --lifecycle breakout --limit 10
 trendsagi products deep-dive 42 --geo US        # search volume, TikTok videos & ads (1 credit)
-trendsagi meta-trends list --commercial --limit 10
-trendsagi meta-trends deep-dive "Clean beauty devices" --geo US
 trendsagi credits deep-dive                     # Deep Dive & AI credit balance
 trendsagi trends dossier 123                    # source-backed story, timeline and channels
 trendsagi trends enrich 123 --module search_demand
@@ -94,7 +92,6 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | `login`, `logout`, `whoami` | Sign in from the terminal (browser code or `--with-token`), forget and check the login |
 | `trends` `list` `get` `analytics` `regions` `categories` `autocomplete` | Trending topics with measured volume, velocity, growth and active region filtering |
 | `products` `list` `get` `search-volume` `deep-dive` | Emerging physical products & software launches, 30-day cached Google search volume, and credit-backed Deep Dives |
-| `meta-trends` `list` `deep-dive` | Macro trend clusters connecting multi-signal topics, plus credit-backed Deep Dives |
 | `credits` `deep-dive` `social-evidence` `buy-social-evidence` | Deep Dive and Social Evidence credit balances and checkout packs |
 | `insights` `get` `generate [--wait]` `status` `search` | AI insights per trend |
 | `recommendations` `list` `action` `feedback` | Evidence-backed recommendations and their workflow status |

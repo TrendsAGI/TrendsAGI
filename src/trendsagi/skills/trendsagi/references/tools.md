@@ -21,7 +21,6 @@ schemas in `tools/list` are authoritative for the connected account.
 | `list_web_trends` | Labels found in an external trend list that may not be in the measured table yet | `limit` (1-25; default 10) | Discovery evidence only: no measured volume or velocity. `matched_trend_id` links to a measured trend when one exists. |
 | `list_trending_products` | Emerging physical products and software launches scored across TikTok Social Pulse, Launch feeds, and trend dossiers | `q`, `geo`, `category`, `product_type`, `marketplace`, `source`, `lifecycle`, `sort`, `limit` (1-25; default 10) | Filter by `geo` (e.g. `US`), `lifecycle` (`breakout`, `sustained`, ...), or `product_type` (`physical`, `software`). |
 | `get_product` | One tracked product's cached search volume/CPC, search interest curve, related keywords, TikTok videos, and ads | `product_id` (required) | Enriched metrics populate after Search Volume checks or Product Deep Dives. |
-| `list_meta_trends` | Macro trend clusters (Meta Trends) connecting multi-signal commercial topics | `q`, `category`, `commercial_only`, `limit` (1-25; default 10) | Returns `cluster_score`, `signal_count`, `product_count`, and cached deep-dive data. |
 | `review_trend_decisions` | Public 30-day campaign replay, cited client decision briefs, cultural commerce checks and 24h/7d/30d outcomes (including declines) | `mode` (`replay`, `brief`, `commerce`, `outcomes`; default `brief`), `q`, `category`, `limit` (1-6; default 4) | Free, read-only and unauthenticated (`/api/public/decisions`). Supply public topics only; keep private search-term and inventory CSVs on-device at `https://trendsagi.com/decisions`. |
 
 ## Trend Radar and ad targeting
@@ -119,7 +118,7 @@ server. They are not part of the hosted connection.
 
 The tools below exist only in the local Python SDK when `allow_writes=True` is passed (`trendsagi mcp --allow-writes`). They are never exposed on the hosted connection:
 
-- **Watchlist, recommendations & credits:** `add_to_watchlist`, `delete_from_watchlist`, `toggle_watchlist_rule`, `update_recommendation`, `enrich_trend`, `check_product_search_volume`, `deep_dive_product`, `deep_dive_meta_trend`, `run_social_evidence`, `create_social_evidence_checkout`.
+- **Watchlist, recommendations & credits:** `add_to_watchlist`, `delete_from_watchlist`, `toggle_watchlist_rule`, `update_recommendation`, `enrich_trend`, `check_product_search_volume`, `deep_dive_product`, `run_social_evidence`, `create_social_evidence_checkout`.
 - **Integrations & webhooks:** `get_integration_connect_url`, `update_ad_platform_mode`, `sync_ad_platform`, `connect_meta_capi`, `configure_slack_channel`, `disconnect_slack`, `create_webhook`, `test_webhook`, `delete_webhook`.
 - **Targeting, notifications & guardrails:** `add_targeting_keyword`, `propose_keyword_targeting`, `update_notification_preferences`, `set_paid_media_targets`, `acknowledge_paid_media_alert`.
 

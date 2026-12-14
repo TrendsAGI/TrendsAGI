@@ -474,14 +474,12 @@ def test_ask_integrations_keywords_paid_media_and_api_keys_commands(api, capsys,
     assert api.calls[-1]["body"] == {"name": "ci-runner"}
 
 
-def test_products_meta_trends_and_deep_dive_credits_commands(api, capsys, monkeypatch):
+def test_products_and_deep_dive_credits_commands(api, capsys, monkeypatch):
     monkeypatch.setenv("TRENDSAGI_API_KEY", KEY)
     api.routes[("GET", "/api/products")] = (200, {"products": [{"id": 42, "name": "LED Mask"}]}, "application/json")
     api.routes[("GET", "/api/products/42")] = (200, {"product": {"id": 42, "name": "LED Mask"}}, "application/json")
     api.routes[("POST", "/api/products/42/search-volume")] = (200, {"search_volume": 12000}, "application/json")
     api.routes[("POST", "/api/products/42/deep-dive")] = (200, {"status": "enriched"}, "application/json")
-    api.routes[("GET", "/api/meta-trends")] = (200, {"meta_trends": [{"id": 9, "label": "LED skincare"}]}, "application/json")
-    api.routes[("POST", "/api/meta-trends/deep-dive")] = (200, {"status": "enriched"}, "application/json")
     api.routes[("GET", "/api/user/credits")] = (200, {"deep_dives_remaining": 4}, "application/json")
 
     assert run(capsys, "products", "list", "--geo", "US", "--type", "physical", "--lifecycle", "breakout")[0] == 0
@@ -500,15 +498,6 @@ def test_products_meta_trends_and_deep_dive_credits_commands(api, capsys, monkey
 
     assert run(capsys, "products", "deep-dive", "42", "--geo", "US", "--yes")[0] == 0
     assert api.calls[-1]["body"] == {"geo": "US"}
-
-    assert run(capsys, "meta-trends", "list", "--commercial")[0] == 0
-    assert api.calls[-1]["query"]["commercial_only"] == "true"
-
-    code, _, _ = run(capsys, "meta-trends", "deep-dive", "LED skincare")
-    assert code == cli.EXIT_USAGE
-
-    assert run(capsys, "meta-trends", "deep-dive", "LED skincare", "--id", "9", "--geo", "US", "--yes")[0] == 0
-    assert api.calls[-1]["body"] == {"label": "LED skincare", "id": 9, "geo": "US"}
 
     assert run(capsys, "credits", "deep-dive")[0] == 0
     assert api.calls[-1]["path"] == "/api/user/credits"

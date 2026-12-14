@@ -684,24 +684,6 @@ class TrendsAGITools:
                 untrusted_output=True,
             ),
             AgentTool(
-                name="list_meta_trends",
-                title="List Meta Trends",
-                description=(
-                    "List macro trend clusters (Meta Trends) connecting multi-signal topics across "
-                    "commercial categories and products."
-                ),
-                parameters=_schema({
-                    "q": {"type": "string", "description": "Optional label or theme search phrase."},
-                    "category": {"type": "string", "description": "Optional category name."},
-                    "commercial_only": {"type": "boolean", "default": False},
-                    "limit": _limit(default=10),
-                }),
-                handler=lambda q=None, category=None, commercial_only=False, limit=10: c.list_meta_trends(
-                    q=q, category=category, commercial_only=commercial_only, limit=limit
-                ),
-                untrusted_output=True,
-            ),
-            AgentTool(
                 name="get_deep_dive_credits",
                 title="Get Deep Dive credits",
                 description="Read the account's Deep Dive and AI credit balance. Free; does not consume a credit.",
@@ -807,26 +789,6 @@ class TrendsAGITools:
                     "geo": {"type": "string", "description": "Two-letter market code. Default: US."},
                 }, ["product_id"]),
                 handler=lambda product_id, geo="US": c.deep_dive_product(product_id, geo=geo),
-                writes=True,
-                untrusted_output=True,
-            ),
-            AgentTool(
-                name="deep_dive_meta_trend",
-                title="Deep dive a Meta Trend",
-                description=(
-                    "Run an on-demand Deep Dive for a Meta Trend cluster: pulls Google Search Volume/CPC, "
-                    "Search Interest curve, related commercial keywords, TikTok videos, and live Meta "
-                    "and TikTok ads. Reserves 1 Deep Dive credit (automatically refunded if zero external "
-                    "sources return data)."
-                ),
-                parameters=_schema({
-                    "label": {"type": "string", "description": "Meta Trend label or cluster title."},
-                    "meta_trend_id": {"type": "integer", "minimum": 1, "description": "Optional Meta Trend ID."},
-                    "geo": {"type": "string", "description": "Two-letter market code. Default: US."},
-                }, ["label"]),
-                handler=lambda label, meta_trend_id=None, geo="US": c.deep_dive_meta_trend(
-                    label, meta_trend_id=meta_trend_id, geo=geo
-                ),
                 writes=True,
                 untrusted_output=True,
             ),

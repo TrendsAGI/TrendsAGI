@@ -258,40 +258,6 @@
       ]
     },
     {
-      "name": "meta-trends",
-      "help": "Macro trend clusters (Meta Trends) and commercial Deep Dives.",
-      "commands": [
-        {
-          "name": "list",
-          "aliases": ["ls"],
-          "help": "List Meta Trends clustering multi-signal topics.",
-          "method": "GET",
-          "path": "/api/meta-trends",
-          "options": [
-            {"flag": "q", "help": "Filter by label or theme."},
-            {"flag": "category", "help": "Filter by category."},
-            {"flag": "commercial", "param": "commercial_only", "type": "flag", "help": "Only commercial Meta Trends."},
-            {"flag": "limit", "type": "int", "default": 24, "help": "Rows to return, 1-60."},
-            {"flag": "offset", "type": "int", "help": "Rows to skip."}
-          ],
-          "table": {"rows": "meta_trends", "columns": ["id", "label", "category", "cluster_score", "signal_count", "product_count"]}
-        },
-        {
-          "name": "deep-dive",
-          "help": "Run a credit-backed Deep Dive for a Meta Trend (reserves 1 credit; refunded on zero data).",
-          "method": "POST",
-          "path": "/api/meta-trends/deep-dive",
-          "args": [{"name": "label", "in": "body", "help": "Meta Trend label or cluster title."}],
-          "options": [
-            {"flag": "id", "param": "id", "type": "int", "help": "Optional Meta Trend ID."},
-            {"flag": "geo", "default": "US", "help": "Two-letter market code."}
-          ],
-          "confirm": "Run a Deep Dive for Meta Trend '{label}'? It reserves 1 credit (refunded if zero data is found).",
-          "table": {"kind": "object"}
-        }
-      ]
-    },
-    {
       "name": "credits",
       "help": "Credit balances and one-time packs.",
       "commands": [
