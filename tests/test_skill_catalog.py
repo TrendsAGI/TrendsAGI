@@ -160,3 +160,21 @@ def test_mcp_serves_skills_over_the_modern_protocol():
                 raise AssertionError("an unknown skill resource must be invalid params")
 
     asyncio.run(scenario())
+
+
+def test_plugin_and_sdk_copies_share_the_canonical_skill_and_references():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    canonical = root / "src/trendsagi/skills/trendsagi"
+    copies = [
+        root / "plugins/trendsagi/skills/trendsagi",
+        root / "openai/trendsagi/skills/trendsagi",
+    ]
+    skill_text = (canonical / "SKILL.md").read_text(encoding="utf-8")
+    for copy in copies:
+        assert (copy / "SKILL.md").read_text(encoding="utf-8") == skill_text, f"{copy} skill drifted"
+        for name in ("errors.md", "paid-media.md", "sql.md", "tools.md"):
+            assert (copy / "references" / name).read_text(encoding="utf-8") == (
+                canonical / "references" / name
+            ).read_text(encoding="utf-8"), f"{copy}/references/{name} drifted"
