@@ -1,0 +1,44 @@
+name: Promote Claude plugin
+
+on:
+  push:
+    branches: [main]
+    paths: ['plugins/trendsagi/**']
+  # After the appeal closes, set CLAUDE_APPEAL_OPEN to false and run
+  # this once on main to catch up on any plugin changes during the hold.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote-claude-plugin
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    # Fail closed if the variable is missing or the dispatch targets another ref.
+    if: github.ref == 'refs/heads/main' && vars.CLAUDE_APPEAL_OPEN == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fast-forward only for a changed plugin tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          release=refs/remotes/origin/claude-plugin-release
+          git merge-base --is-ancestor "$release" HEAD || {
+            echo "::error::Release branch missing or diverged from main."
+            exit 1
+          }
+          test -s plugins/trendsagi/.claude-plugin/plugin.json
+          current=$(git rev-parse "$release:plugins/trendsagi")
+          candidate=$(git rev-parse HEAD:plugins/trendsagi)
+          if [[ "$current" == "$candidate" ]]; then
+            echo "Plugin unchanged. Keeping the current release."
+            exit 0
+          fi
+          git push origin HEAD:refs/heads/claude-plugin-release
