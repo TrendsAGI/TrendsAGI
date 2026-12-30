@@ -792,7 +792,10 @@ const HANDLERS = {
     const wsBase = ctx.baseURL.replace(/^http/, "ws");
     let url = `${wsBase}/ws/trends`;
     if (options.category) url = `${wsBase}/ws/category/${encodeURIComponent(options.category)}`;
-    else if (options.follow?.length) url += `?follow=${options.follow.map(encodeURIComponent).join(",")}`;
+    const params = [];
+    if (!options.category && options.follow?.length) params.push(`follow=${options.follow.map(encodeURIComponent).join(",")}`);
+    if (options.region?.length) params.push(`region=${options.region.map(encodeURIComponent).join(",")}`);
+    if (params.length) url += `?${params.join("&")}`;
     // Node's WebSocket (undici) accepts headers, which keeps the key out of the URL.
     const socket = new WebSocket(url, { headers: { "X-API-Key": apiKey, "User-Agent": USER_AGENT } });
     return new Promise((resolve, reject) => {

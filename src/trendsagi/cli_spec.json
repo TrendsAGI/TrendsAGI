@@ -3210,6 +3210,12 @@
         {
           "flag": "category",
           "help": "Only trends in this category."
+        },
+        {
+          "flag": "region",
+          "type": "list",
+          "metavar": "US,GB",
+          "help": "Only trends in these regions (ISO codes like US, GB, WW or country names)."
         }
       ]
     },

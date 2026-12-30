@@ -792,12 +792,18 @@ def handle_stream(ctx: Context, cmd: Dict[str, Any], args: argparse.Namespace) -
     if not ctx.api_key:
         ctx.client()  # raises the not-logged-in error
     ws_base = "ws" + ctx.base_url[len("http"):] if ctx.base_url.startswith("http") else ctx.base_url
+    params = []
     if args.opt_category:
         url = f"{ws_base}/ws/category/{quote(args.opt_category, safe='')}"
     else:
         url = f"{ws_base}/ws/trends"
         if args.opt_follow:
-            url += "?follow=" + quote(",".join(args.opt_follow), safe=",")
+            params.append("follow=" + quote(",".join(args.opt_follow), safe=","))
+    regions = getattr(args, "opt_region", None)
+    if regions:
+        params.append("region=" + quote(",".join(regions), safe=","))
+    if params:
+        url += "?" + "&".join(params)
 
     async def run() -> None:
         import websockets

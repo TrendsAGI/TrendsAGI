@@ -111,7 +111,7 @@ trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any end
 | `ads` `providers` `connect` `mode` `sync` `resources` `preview` `apply` `report` `report-export` | Connected ad platforms: OAuth setup, modes, sync, trend-based changes and reports |
 | `integrations` `availability` `status` `health` `value` | Integration status, Slack/Meta CAPI setup, and delivery health |
 | `api-keys` `list` `create` `revoke` | Manage API keys from the CLI (never exposed via MCP) |
-| `stream` | Live trend updates as JSON lines |
+| `stream` | Live trend updates as JSON lines; `--region US,GB` limits them to those countries |
 | `usage`, `status`, `api` | API usage, service status, and any endpoint without its own command |
 
 Every command has `--help`. In a terminal, lists print as tables; piped or with `--json` they print JSON, so `trendsagi trends list | jq` works. The key comes from `--api-key`, then `TRENDSAGI_API_KEY`, then the saved login. Commands that delete something or change live ads ask first; pass `--yes` in scripts. Exit codes: 0 success, 1 API error, 2 invalid usage, 4 missing or rejected key.

@@ -43,6 +43,7 @@ trendsagi sql "SELECT category, count(*) FROM trends GROUP BY 1 ORDER BY 2 DESC"
 trendsagi webhooks create --url https://example.com/hooks/trends --trigger trend_velocity --threshold 50
 trendsagi ads preview meta_ads --trend 123 --level ad_group
 trendsagi stream --follow "AI,#SaaS"                      # live updates as JSON lines (Node.js 22+)
+trendsagi stream --region US,GB                           # only trends seen in the US or UK
 trendsagi api /api/integrations/delivery/health -q lookback_hours=24   # any endpoint
 ```
 

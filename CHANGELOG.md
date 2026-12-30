@@ -4,6 +4,20 @@ All notable changes to the official TrendsAGI Python client are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Region-filtered live stream.** `TrendsAGIClient.trends_stream()` takes
+  `regions=["US", "GB"]` (ISO codes such as `US`, `GB`, `WW` or country
+  names) and `snapshot_limit`; the Python and npm CLIs take
+  `trendsagi stream --region US,GB`. `/ws/trends` now sends a `snapshot` of
+  the latest matching trends on connect, then `trend_update` events, and
+  accepts `{"type":"subscribe","regions":["US","GB"]}` to change filters on an
+  open socket.
+
+### Fixed
+
+- `trends_stream(trend_names=...)` now URL-encodes trend names, so hashtags
+  such as `#SaaS` are sent instead of being cut off as a URL fragment.
 
 ### Removed
 

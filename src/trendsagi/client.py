@@ -2,6 +2,7 @@
 
 import re
 import requests
+from urllib.parse import quote
 import websockets
 import ssl
 import random
@@ -1021,17 +1022,37 @@ class TrendsAGIClient:
         except Exception as e:
             raise exceptions.TrendsAGIError(f"WebSocket connection to {endpoint} failed: {e}")
 
-    async def trends_stream(self, trend_names: Optional[List[str]] = None) -> AsyncGenerator[str, None]:
+    async def trends_stream(
+        self,
+        trend_names: Optional[List[str]] = None,
+        regions: Optional[List[str]] = None,
+        snapshot_limit: Optional[int] = None,
+    ) -> AsyncGenerator[str, None]:
         """
         Connects to the live trends WebSocket and yields incoming messages.
-        
+
+        ``regions`` takes ISO country codes (``US``, ``GB``, ``WW`` for
+        Worldwide) or country names; only trends seen in those regions are
+        streamed. On connect the server sends a ``snapshot`` of the latest
+        matching trends (``snapshot_limit=0`` turns it off), then
+        ``trend_update`` events as they are ingested.
+
         Usage:
         async for message in client.trends_stream(trend_names=["AI", "#SaaS"]):
             print(message)
+        async for message in client.trends_stream(regions=["US", "GB"]):
+            print(message)
         """
         endpoint = "/ws/trends"
+        params = []
         if trend_names:
-            endpoint += f"?trends={','.join(trend_names)}"
+            params.append(f"trends={','.join(quote(name, safe='') for name in trend_names)}")
+        if regions:
+            params.append(f"region={','.join(quote(region, safe='') for region in regions)}")
+        if snapshot_limit is not None:
+            params.append(f"snapshot_limit={max(0, int(snapshot_limit))}")
+        if params:
+            endpoint += "?" + "&".join(params)
         
         async for message in self._connect_websocket(endpoint):
             yield message
