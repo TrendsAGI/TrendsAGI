@@ -367,7 +367,7 @@ trendsagi scaffold --type terraform --output-dir ./infra    # infrastructure tem
 
 ## Plans and limits
 
-The free Developer plan includes one API key and 100 API calls a day; Advantage, Scale and Enterprise raise the daily limit and add keys and team features. Calls above the daily allowance are billed as overage. See [pricing](https://trendsagi.com/subscription).
+The free Developer plan includes one API key and 10 API calls a day; Advantage, Scale and Enterprise raise the daily limit and add keys and team features. Calls above the daily allowance are billed as overage. See [pricing](https://trendsagi.com/subscription).
 
 ## Links
 
